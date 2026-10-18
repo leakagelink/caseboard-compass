@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { MusicControl } from '@/components/GameAudio';
 import { LocationStart } from '@/components/LocationStart';
 import ghostScene from '@/assets/ghost-intro.jpg';
+import splashVideo from '@/assets/intro-splash.mp4.asset.json';
+import inviteVideo from '@/assets/intro-invite.mp4.asset.json';
 
 const SESSION_KEY = 'casezero-opening-v1';
 
@@ -32,7 +34,11 @@ export function GameIntro({ onEnter }: { onEnter: () => void }) {
   }, [stage]);
 
   return <main className={`ghost-opening ghost-opening-${stage}`} aria-label="CASE ZERO game opening">
-    <div className="intro-art" aria-hidden="true"><img src={ghostScene} alt="" width={1024} height={1536} fetchPriority="high" /><div className="intro-vignette" /></div>
+    <div className="intro-art" aria-hidden="true">
+      <img src={ghostScene} alt="" width={1024} height={1536} fetchPriority="high" />
+      <video key={stage} className="intro-video" src={stage === 'splash' ? splashVideo.url : inviteVideo.url} poster={ghostScene} autoPlay muted playsInline loop={stage === 'invite'} preload="auto" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+      <div className="intro-vignette" />
+    </div>
     <div className="intro-rain" aria-hidden="true" />
     <div className="intro-noise scanlines" aria-hidden="true" />
     <div className="intro-scan" aria-hidden="true" />
