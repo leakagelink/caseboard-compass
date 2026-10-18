@@ -49,6 +49,7 @@ describe('Camera preview does not bypass investigation', () => {
   });
   it('starts the validated encounter only after deduction', async () => {
     const c = CASES[0];
+    if (!c) throw new Error('Case 001 is missing');
     state.save.cases[c.id] = { inspected: [], deduced: true, solved: false };
     open();
     fireEvent.click(screen.getByRole('button', { name: 'Start camera encounter' }));
