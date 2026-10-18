@@ -100,7 +100,8 @@ function HuntReady({ c }: { c: GameCase }) {
     } finally { if (activeRef.current) setRequesting(false); }
   };
   const command = async (kind: 'scan' | 'strike' | 'dodge') => { sound(kind === 'scan' ? 650 : kind === 'strike' ? 110 : 320); setEffect(prev => ({ kind, sequence: (prev?.sequence ?? 0) + 1 })); await act({ caseId: c.id, kind }); };
-  const allowed = Boolean(user && p.deduced && isUnlocked(cases, save, c));
+  const isLocationCase = c.id.startsWith('LOC-');
+  const allowed = Boolean(user && (p.deduced || isLocationCase) && isUnlocked(cases, save, c));
   const revealed = Boolean(e && now < e.revealedUntil);
   const cooldown = (at: number, duration: number) => Math.max(0, at + duration - now);
   const actionLabel = c.ghost.mode === 'release' ? 'Expose' : 'Banish';
@@ -108,6 +109,9 @@ function HuntReady({ c }: { c: GameCase }) {
     {camera ? <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover" /> : <><img src={cityScene} alt="Fictional practice encounter environment" width={1536} height={1024} className="scene-image absolute inset-0 h-full w-full" /><div className="scene-shade absolute inset-0" /></>}
     {phase === 'fight' && <div className="spectral-sweep" />}
     {phase === 'fight' && effect && <div key={effect.sequence} className={`combat-flash ${effect.kind === 'damage' ? 'combat-damage' : ''}`} />}
+    {camera && <><div className="hunt-vignette pointer-events-none absolute inset-0" /><div className="hunt-fog pointer-events-none absolute inset-0" /><div className="hunt-glitch pointer-events-none absolute inset-0" /></>}
+    {phase === 'fight' && camera && <div className="hunt-radar pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />}
+    {phase === 'fight' && camera && !revealed && <p className="hunt-whisper pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 text-center font-display text-sm uppercase tracking-[0.4em] text-ghost/70">koi yahan hai…</p>}
     <div className="scanlines pointer-events-none absolute inset-0" />
     {phase === 'fight' && <><img src={ghostImg} alt={c.ghost.name} width={768} height={1024} className={`ghost-entity pointer-events-none absolute left-1/2 top-[45%] w-40 -translate-x-1/2 -translate-y-1/2 ${revealed ? 'opacity-95' : 'opacity-10 blur-sm'}`} /><div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" /></>}
     <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
