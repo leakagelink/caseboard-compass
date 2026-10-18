@@ -249,6 +249,18 @@
   .intro-mission-trail { padding-block: 14px; }
   .intro-entity-tag { top: 32%; }.intro-target { top: 23%; width: 150px; height: 150px; }
 }
+.hunt-vignette { background: radial-gradient(ellipse at center, transparent 38%, color-mix(in oklab, var(--background) 82%, transparent) 100%); }
+.hunt-fog { background: linear-gradient(0deg, color-mix(in oklab, var(--ghost) 9%, transparent), transparent 32%, transparent 68%, color-mix(in oklab, var(--ghost) 7%, transparent)); animation: hunt-fog-drift 11s ease-in-out infinite alternate; }
+.hunt-glitch { background: repeating-linear-gradient(0deg, transparent 0 6px, color-mix(in oklab, var(--ghost) 4%, transparent) 6px 7px); opacity: .5; animation: hunt-glitch-flicker 7s steps(1) infinite; }
+.hunt-radar { width: 220px; height: 220px; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--ghost) 35%, transparent); }
+.hunt-radar::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--ghost) 45%, transparent); animation: hunt-radar-ping 2.6s ease-out infinite; }
+.hunt-radar::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, color-mix(in oklab, var(--ghost) 30%, transparent), transparent 18%); animation: hunt-radar-sweep 3.4s linear infinite; }
+.hunt-whisper { animation: hunt-whisper-fade 5s ease-in-out infinite; text-shadow: var(--intro-glow); }
+@keyframes hunt-fog-drift { from { transform: translateY(-2%); opacity: .7; } to { transform: translateY(2%); opacity: 1; } }
+@keyframes hunt-glitch-flicker { 0%, 92%, 100% { opacity: .5; } 93% { opacity: .1; transform: translateX(3px); } 95% { opacity: .7; transform: translateX(-2px); } 97% { opacity: .3; transform: none; } }
+@keyframes hunt-radar-ping { from { transform: scale(.35); opacity: .9; } to { transform: scale(1.15); opacity: 0; } }
+@keyframes hunt-radar-sweep { to { transform: rotate(360deg); } }
+@keyframes hunt-whisper-fade { 0%, 100% { opacity: 0; } 45%, 60% { opacity: .8; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
