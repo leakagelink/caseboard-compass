@@ -237,6 +237,7 @@
   .intro-header { padding: 28px 40px; }
   .intro-content { padding-top: 340px; padding-bottom: 32px; }
   .intro-title { font-size: 84px; }.intro-title > span { font-size: 108px; }
+  .intro-title-sub { font-size: 15px; letter-spacing: .5em; }
   .intro-question { font-size: 38px; }
   .intro-target { top: 28%; width: 240px; height: 240px; }
   .intro-entity-tag { top: 41%; }
