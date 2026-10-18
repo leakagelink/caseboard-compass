@@ -249,6 +249,9 @@
   .intro-mission-trail { padding-block: 14px; }
   .intro-entity-tag { top: 32%; }.intro-target { top: 23%; width: 150px; height: 150px; }
 }
+.ghost-animation { position: absolute; left: 50%; top: 49%; width: min(72vw, 340px); height: min(53svh, 600px); transform: translate(-50%, -50%); mix-blend-mode: screen; transition: opacity .6s ease, filter .6s ease; }
+.ghost-animation-visible { opacity: .95; }
+.ghost-animation-hidden { opacity: .16; filter: blur(2px); }
 .hunt-vignette { background: radial-gradient(ellipse at center, transparent 38%, color-mix(in oklab, var(--background) 82%, transparent) 100%); }
 .hunt-fog { background: linear-gradient(0deg, color-mix(in oklab, var(--ghost) 9%, transparent), transparent 32%, transparent 68%, color-mix(in oklab, var(--ghost) 7%, transparent)); animation: hunt-fog-drift 11s ease-in-out infinite alternate; }
 .hunt-glitch { background: repeating-linear-gradient(0deg, transparent 0 6px, color-mix(in oklab, var(--ghost) 4%, transparent) 6px 7px); opacity: .5; animation: hunt-glitch-flicker 7s steps(1) infinite; }

@@ -6,7 +6,7 @@ import { emptyCase, isUnlocked, useCases, useSave } from "@/lib/progress";
 import { Bar } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
 import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch } from "lucide-react";
-import ghostImg from "@/assets/ghost.png";
+import { GhostAnimation } from '@/components/GhostAnimation';
 import { MusicControl, useGameAudio } from '@/components/GameAudio';
 import cityScene from '@/assets/case-city.jpg';
 
@@ -123,7 +123,7 @@ function HuntReady({ c }: { c: GameCase }) {
     {phase === 'fight' && camera && <div className="hunt-radar pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />}
     {phase === 'fight' && camera && !revealed && <p className="hunt-whisper pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 text-center font-display text-sm uppercase tracking-[0.4em] text-ghost/70">koi yahan hai…</p>}
     <div className="scanlines pointer-events-none absolute inset-0" />
-    {phase === 'fight' && <><img src={ghostImg} alt={c.ghost.name} width={768} height={1024} className={`ghost-entity pointer-events-none absolute left-1/2 top-[45%] w-40 -translate-x-1/2 -translate-y-1/2 ${revealed ? 'opacity-95' : 'opacity-10 blur-sm'}`} /><div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" /></>}
+    {phase === 'fight' && e && <><GhostAnimation name={c.ghost.name} closeness={1 - e.ghostHp / c.ghost.hp} revealed={revealed} muted={muted} /><div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" /></>}
     <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
       <div className="mb-1 flex justify-end"><MusicControl /></div>
       <div className="flex items-center justify-between gap-2 text-xs"><Link to="/case/$caseId" params={{ caseId }} onClick={stopCamera} className="text-muted-foreground">← Exit</Link><span className="font-display text-ghost">SCANNER · {camera ? 'CAMERA OVERLAY' : 'PRACTICE'}</span><Button variant="ghost" size="icon" title={muted ? 'Enable sound' : 'Mute sound'} aria-label={muted ? 'Enable sound' : 'Mute sound'} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button></div>

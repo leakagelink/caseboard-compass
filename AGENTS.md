@@ -22,4 +22,5 @@
 - Select authored location plots deterministically with collision-free geographic IDs; preserve already assigned snapshots so catalogue changes cannot rewrite ongoing cases.
 - Keep background audio in GameAudioProvider with gesture-started local synthesis and ducking during built-in narration; playback never calls a paid audio service. Combat proximity drives the tension layer only through setIntensity (0–1); it is presentation feedback and must never mutate encounter state.
 - Keep cinematic scenery and motion presentation-only, with shared semantic effect tokens and reduced-motion fallbacks; visual feedback must not alter server-validated combat.
+- Keep uploaded ghost clips in a presentation-only GhostAnimation layer using asset pointers and screen blending; playback, clip transitions, mute and reduced-motion fallback must never mutate combat or pretend to provide spatial tracking.
 - Keep the session-scoped opening on the case-map route and reuse LocationStart for explicit location consent; skipping must never request coordinates or change saved progress.
