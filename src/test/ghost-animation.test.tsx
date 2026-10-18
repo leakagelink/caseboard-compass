@@ -12,13 +12,13 @@ describe('Uploaded ghost playback', () => {
     const { container, rerender } = render(<GhostAnimation name="Ghost" closeness={0} revealed muted />);
     const appearance = container.querySelector('video');
     if (!appearance) throw new Error('Missing appearance video');
-    expect(appearance.src).toContain('ghost-appearance.mp4');
+    expect(appearance.querySelector('source')?.src).toContain('ghost-appearance.webm');
     expect(appearance.loop).toBe(false);
     fireEvent.ended(appearance);
-    expect(container.querySelector('video')?.src).toContain('ghost-idle.mp4');
+    expect(container.querySelector('video source')?.getAttribute('src')).toContain('ghost-idle.webm');
     expect(container.querySelector('video')?.loop).toBe(true);
     rerender(<GhostAnimation name="Ghost" closeness={0.5} revealed muted />);
-    expect(container.querySelector('video')?.src).toContain('ghost-approach.mp4');
+    expect(container.querySelector('video source')?.getAttribute('src')).toContain('ghost-approach.webm');
   });
   it('applies the encounter sound setting to supplied audio', async () => {
     const { container, rerender } = render(<GhostAnimation name="Ghost" closeness={0} revealed muted={false} />);

@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import idleAsset from '@/assets/ghost-idle.mp4.asset.json';
-import appearanceAsset from '@/assets/ghost-appearance.mp4.asset.json';
-import approachAsset from '@/assets/ghost-approach.mp4.asset.json';
+import idleAsset from '@/assets/ghost-idle.webm.asset.json';
+import appearanceAsset from '@/assets/ghost-appearance.webm.asset.json';
+import approachAsset from '@/assets/ghost-approach.webm.asset.json';
+import idleMp4 from '@/assets/ghost-idle.mp4.asset.json';
+import appearanceMp4 from '@/assets/ghost-appearance.mp4.asset.json';
+import approachMp4 from '@/assets/ghost-approach.mp4.asset.json';
 import ghostImg from '@/assets/ghost.png';
 
 type Clip = 'appearance' | 'idle' | 'approach';
 const clips = { appearance: appearanceAsset.url, idle: idleAsset.url, approach: approachAsset.url };
+const mp4Clips = { appearance: appearanceMp4.url, idle: idleMp4.url, approach: approachMp4.url };
 
 /** Clip playback is presentation only; it never sends a combat action. */
 export function GhostAnimation({ name, closeness, revealed, muted }: { name: string; closeness: number; revealed: boolean; muted: boolean }) {
@@ -43,7 +47,6 @@ export function GhostAnimation({ name, closeness, revealed, muted }: { name: str
     {failed || reducedMotion ? <img src={ghostImg} alt={name} width={768} height={1024} className="h-full w-full object-contain" /> : <video
       key={clip}
       ref={videoRef}
-      src={clips[clip]}
       aria-label={`${name} · ${clip}`}
       playsInline
       muted
@@ -51,8 +54,7 @@ export function GhostAnimation({ name, closeness, revealed, muted }: { name: str
       loop={clip !== 'appearance'}
       onEnded={() => { if (clip === 'appearance') setAppearing(false); }}
       onError={() => setFailed(true)}
-      onPause={() => { const video = videoRef.current; if (video && !document.hidden && !muted && !video.muted) { video.muted = true; void video.play().catch(() => setFailed(true)); } }}
       className="h-full w-full object-contain"
-    />}
+    ><source src={clips[clip]} type="video/webm" /><source src={mp4Clips[clip]} type="video/mp4" /></video>}
   </div>;
 }
