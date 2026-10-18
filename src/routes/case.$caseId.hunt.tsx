@@ -89,6 +89,7 @@ function HuntReady({ c }: { c: GameCase }) {
     if (phase === 'fight' && e && e.hp < previousHp.current) setEffect(prev => ({ kind: 'damage', sequence: (prev?.sequence ?? 0) + 1 }));
     previousHp.current = e?.hp ?? 100;
   }, [e?.hp, phase]);
+  useEffect(() => { if (!prefs.shake || effect?.kind !== 'damage') return; setShaking(true); const t = setTimeout(() => setShaking(false), 420); return () => clearTimeout(t); }, [effect, prefs.shake]);
   const { setIntensity } = useGameAudio();
   const sound = (frequency: number) => {
     if (muted) return;
