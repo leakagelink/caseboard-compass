@@ -5,7 +5,8 @@ import { StoryPlayback } from '@/components/StoryPlayback';
 import { emptyCase, isUnlocked, useCases, useSave } from "@/lib/progress";
 import { Bar } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
-import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch, Eye, Flashlight } from "lucide-react";
+import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch, Eye, Flashlight, Settings2 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { GhostAnimation } from '@/components/GhostAnimation';
 import { MusicControl, useGameAudio } from '@/components/GameAudio';
 import cityScene from '@/assets/case-city.jpg';
@@ -53,6 +54,11 @@ function HuntReady({ c }: { c: GameCase }) {
   const [now, setNow] = useState(0);
   const [vision, setVision] = useState<'cold' | 'night' | 'spirit'>('cold');
   const [torch, setTorch] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [prefs, setPrefs] = useState({ fx: true, whispers: true, shake: true });
+  const [shaking, setShaking] = useState(false);
+  useEffect(() => { try { const s = localStorage.getItem('casezero-camera-prefs'); if (s) setPrefs(p => ({ ...p, ...JSON.parse(s) })); } catch { /* defaults */ } }, []);
+  const setPref = (k: 'fx' | 'whispers' | 'shake', v: boolean) => setPrefs(p => { const n = { ...p, [k]: v }; try { localStorage.setItem('casezero-camera-prefs', JSON.stringify(n)); } catch { /* optional */ } return n; });
   useEffect(() => { if (!camera) { setTorch(false); return; } const id = setInterval(() => setNow(Date.now()), 400); return () => clearInterval(id); }, [camera]);
   const [effect, setEffect] = useState<{ kind: string; sequence: number } | null>(null);
   const previousHp = useRef(e?.hp ?? 100);
@@ -128,7 +134,7 @@ function HuntReady({ c }: { c: GameCase }) {
     try { await track?.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] }); setTorch(!torch); } catch { setCamError('Torch is not supported on this device.'); }
   };
   const actionLabel = c.ghost.mode === 'release' ? 'Expose' : 'Banish';
-  return <div key={prefs.shake && effect?.kind === 'damage' ? `shake-${effect.sequence}` : 'still'} className={`relative min-h-screen overflow-hidden bg-background ${prefs.shake && effect?.kind === 'damage' ? 'hunt-shake' : ''}`}>
+  return <div className={`relative min-h-screen overflow-hidden bg-background ${shaking ? 'hunt-shake' : ''}`}>
     {camera ? <video ref={videoRef} playsInline muted className={`absolute inset-0 h-full w-full object-cover ${!prefs.fx ? '' : vision === 'night' ? 'hunt-night' : vision === 'spirit' ? 'hunt-spirit' : 'hunt-cold'}`} /> : <><img src={cityScene} alt="Fictional practice encounter environment" width={1536} height={1024} className="scene-image absolute inset-0 h-full w-full" /><div className="scene-shade absolute inset-0" /></>}
     {phase === 'fight' && prefs.fx && <div className="spectral-sweep" />}
     {phase === 'fight' && effect && <div key={effect.sequence} className={`combat-flash ${effect.kind === 'damage' ? 'combat-damage' : ''}`} />}
