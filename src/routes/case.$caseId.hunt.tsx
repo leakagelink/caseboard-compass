@@ -104,6 +104,15 @@ function HuntReady({ c }: { c: GameCase }) {
   const isLocationCase = c.id.startsWith('LOC-');
   const allowed = Boolean(user && (p.deduced || isLocationCase) && isUnlocked(cases, save, c));
   const revealed = Boolean(e && now < e.revealedUntil);
+  useEffect(() => {
+    if (phase === 'fight' && e) {
+      const closeness = 1 - e.ghostHp / c.ghost.hp;
+      setIntensity(Math.min(1, closeness * 0.85 + (revealed ? 0.25 : 0)));
+    } else {
+      setIntensity(0);
+    }
+  }, [phase, e?.ghostHp, revealed, c.ghost.hp, setIntensity]);
+  useEffect(() => () => setIntensity(0), [setIntensity]);
   const cooldown = (at: number, duration: number) => Math.max(0, at + duration - now);
   const actionLabel = c.ghost.mode === 'release' ? 'Expose' : 'Banish';
   return <div className="relative min-h-screen overflow-hidden bg-background">
