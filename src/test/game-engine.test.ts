@@ -64,3 +64,20 @@ describe('online gameplay validation', () => {
   it('awards Case 001 XP only once after validated combat', () => { let state=applyAction(deduced(), CASES, { caseId: c.id, kind: 'start' }, start).state; for (const t of [start+10,start+720,start+1430,start+2140,start+5020,start+5730,start+6440]) { if (t===start+10 || t===start+5020) state=applyAction(state, CASES, { caseId: c.id, kind: 'scan' }, t-1).state; state=applyAction(state, CASES, { caseId: c.id, kind: 'strike' }, t).state; } expect(state.cases[c.id]?.solved).toBe(true); expect(state.xp).toBe(200); expect(applyAction(state, CASES, { caseId: c.id, kind: 'strike' }, start+8000).state.xp).toBe(200); });
   it('applies ghost damage for time spent idle instead of trusting client health', () => { let state=applyAction(deduced(), CASES, { caseId: c.id, kind: 'start' }, start).state; state=applyAction(state, CASES, { caseId: c.id, kind: 'tick' }, start+32000).state; expect(state.encounters?.[c.id]?.hp).toBe(0); expect(state.encounters?.[c.id]?.phase).toBe('lost'); expect(state.xp).toBe(0); });
 });
+describe('location cases', () => {
+  it('starts the live hunt without the evidence board and grants rewards on win', async () => {
+    const { makeLocationCases } = await import('@/lib/location-cases');
+    const loc = makeLocationCases('2257:8836');
+    const lc = loc[0];
+    if (!lc) throw new Error('Missing location case');
+    let state: CloudSave = structuredClone(emptySave);
+    state = applyAction(state, loc, { caseId: lc.id, kind: 'start' }, start).state;
+    expect(state.encounters?.[lc.id]?.phase).toBe('fight');
+    for (const t of [start + 10, start + 720, start + 1430, start + 2140, start + 5020, start + 5730, start + 6440, start + 7150, start + 7860, start + 8570]) {
+      if (t === start + 10 || t === start + 5020) state = applyAction(state, loc, { caseId: lc.id, kind: 'scan' }, t - 1).state;
+      state = applyAction(state, loc, { caseId: lc.id, kind: 'strike' }, t).state;
+    }
+    expect(state.cases[lc.id]?.solved).toBe(true);
+    expect(state.xp).toBe(lc.rewardXp + 50);
+  });
+});
