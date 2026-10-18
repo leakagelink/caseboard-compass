@@ -30,7 +30,8 @@ export function applyAction(state: CloudSave, cases: GameCase[], action: GameAct
     const bad = c.clues.find(x => p.verdicts[x.id] && p.verdicts[x.id] !== (x.relevant ? 'relevant' : 'misleading'));
     return { state: s, message: bad ? `Look again at "${bad.name}".` : `"${c.clues.find(x => !x.relevant)?.name}" is not what it seems.` };
   } else {
-    if (!p.deduced) throw new Error('Finish the evidence board first.');
+    // Location cases drop the player straight into the live hunt; the story reveals after the win.
+    if (!p.deduced && !c.id.startsWith('LOC-')) throw new Error('Finish the evidence board first.');
     s.encounters ??= {};
     const current = s.encounters[c.id];
     if (current?.phase === 'paused' && current.pausedAt !== undefined && now - current.pausedAt > 900000) {
