@@ -9,7 +9,7 @@ vi.mock('@/lib/progress', async () => {
   const { CASES } = await import('@/data/cases');
   return { emptyCase: { inspected: [], deduced: false, solved: false }, isUnlocked: () => true, useCases: () => ({ cases: CASES }), useSave: () => ({ ...state, cases: CASES, loading: false, busy: false, error: null, retry: vi.fn() }) };
 });
-vi.mock('@/components/GameAudio', () => ({ MusicControl: () => null }));
+vi.mock('@/components/GameAudio', () => ({ MusicControl: () => null, useGameAudio: () => ({ playing: false, toggle: () => {}, narrating: () => {}, setIntensity: () => {}, error: '' }) }));
 vi.mock('@/components/StoryPlayback', () => ({ StoryPlayback: () => null }));
 vi.mock('@/components/Shell', () => ({ Bar: () => null }));
 

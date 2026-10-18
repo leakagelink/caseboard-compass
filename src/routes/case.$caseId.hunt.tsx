@@ -7,7 +7,7 @@ import { Bar } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
 import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch } from "lucide-react";
 import ghostImg from "@/assets/ghost.png";
-import { MusicControl } from '@/components/GameAudio';
+import { MusicControl, useGameAudio } from '@/components/GameAudio';
 import cityScene from '@/assets/case-city.jpg';
 
 export const Route = createFileRoute("/case/$caseId/hunt")({
@@ -80,6 +80,7 @@ function HuntReady({ c }: { c: GameCase }) {
     if (phase === 'fight' && e && e.hp < previousHp.current) setEffect(prev => ({ kind: 'damage', sequence: (prev?.sequence ?? 0) + 1 }));
     previousHp.current = e?.hp ?? 100;
   }, [e?.hp, phase]);
+  const { setIntensity } = useGameAudio();
   const sound = (frequency: number) => {
     if (muted) return;
     try { audioRef.current ??= new AudioContext(); const ctx = audioRef.current; void ctx.resume(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.frequency.value = frequency; gain.gain.setValueAtTime(0.045, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.18); } catch { /* Sound is optional; gameplay remains available. */ }
@@ -103,6 +104,15 @@ function HuntReady({ c }: { c: GameCase }) {
   const isLocationCase = c.id.startsWith('LOC-');
   const allowed = Boolean(user && (p.deduced || isLocationCase) && isUnlocked(cases, save, c));
   const revealed = Boolean(e && now < e.revealedUntil);
+  useEffect(() => {
+    if (phase === 'fight' && e) {
+      const closeness = 1 - e.ghostHp / c.ghost.hp;
+      setIntensity(Math.min(1, closeness * 0.85 + (revealed ? 0.25 : 0)));
+    } else {
+      setIntensity(0);
+    }
+  }, [phase, e?.ghostHp, revealed, c.ghost.hp, setIntensity]);
+  useEffect(() => () => setIntensity(0), [setIntensity]);
   const cooldown = (at: number, duration: number) => Math.max(0, at + duration - now);
   const actionLabel = c.ghost.mode === 'release' ? 'Expose' : 'Banish';
   return <div className="relative min-h-screen overflow-hidden bg-background">
