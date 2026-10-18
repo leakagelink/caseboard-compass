@@ -5,7 +5,7 @@ import { StoryPlayback } from '@/components/StoryPlayback';
 import { emptyCase, isUnlocked, useCases, useSave } from "@/lib/progress";
 import { Bar } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
-import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch } from "lucide-react";
+import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch, Eye, Flashlight } from "lucide-react";
 import { GhostAnimation } from '@/components/GhostAnimation';
 import { MusicControl, useGameAudio } from '@/components/GameAudio';
 import cityScene from '@/assets/case-city.jpg';
@@ -51,6 +51,9 @@ function HuntReady({ c }: { c: GameCase }) {
   const [camError, setCamError] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [now, setNow] = useState(0);
+  const [vision, setVision] = useState<'cold' | 'night' | 'spirit'>('cold');
+  const [torch, setTorch] = useState(false);
+  useEffect(() => { if (!camera) { setTorch(false); return; } const id = setInterval(() => setNow(Date.now()), 400); return () => clearInterval(id); }, [camera]);
   const [effect, setEffect] = useState<{ kind: string; sequence: number } | null>(null);
   const previousHp = useRef(e?.hp ?? 100);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -114,6 +117,16 @@ function HuntReady({ c }: { c: GameCase }) {
   }, [phase, e?.ghostHp, revealed, c.ghost.hp, setIntensity]);
   useEffect(() => () => setIntensity(0), [setIntensity]);
   const cooldown = (at: number, duration: number) => Math.max(0, at + duration - now);
+  // Presentation-only HUD readings derived from encounter state.
+  const closeness = phase === 'fight' && e ? 1 - e.ghostHp / c.ghost.hp : 0;
+  const emf = phase === 'fight' ? Math.min(5, 1.2 + closeness * 3 + (revealed ? 1.2 : 0) + ((now / 400) % 1) * 0.4) : 0.4 + ((now / 900) % 1) * 0.3;
+  const emfText = phase !== 'fight' ? 'Signal shaant hai… abhi' : revealed ? 'Woh saamne hai — vaar karo!' : emf > 3 ? 'Woh bahut paas hai…' : 'Kuch hil raha hai…';
+  const whispers = ['koi yahan hai…', 'peeche mat dekhna…', 'maine kuch nahi chura…', 'tum mujhe nahi pakad sakte…'];
+  const whisper = whispers[Math.floor(now / 5000) % whispers.length];
+  const toggleTorch = async () => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    try { await track?.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] }); setTorch(!torch); } catch { setCamError('Torch is not supported on this device.'); }
+  };
   const actionLabel = c.ghost.mode === 'release' ? 'Expose' : 'Banish';
   return <div className="relative min-h-screen overflow-hidden bg-background">
     {camera ? <video ref={videoRef} playsInline muted className={`absolute inset-0 h-full w-full object-cover ${vision === 'night' ? 'hunt-night' : vision === 'spirit' ? 'hunt-spirit' : 'hunt-cold'}`} /> : <><img src={cityScene} alt="Fictional practice encounter environment" width={1536} height={1024} className="scene-image absolute inset-0 h-full w-full" /><div className="scene-shade absolute inset-0" /></>}

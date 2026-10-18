@@ -268,3 +268,15 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+/* Live camera HUD (presentation only) */
+.hunt-cold { filter: saturate(.55) contrast(1.15) brightness(.85) hue-rotate(-10deg); }
+.hunt-night { filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.4) contrast(1.3) brightness(.95); }
+.hunt-spirit { filter: invert(.85) hue-rotate(160deg) saturate(1.6) contrast(1.2); }
+.hunt-frame span { position: absolute; width: 28px; height: 28px; border-color: color-mix(in oklab, var(--ghost) 70%, transparent); }
+.hunt-frame span:nth-child(1) { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; }
+.hunt-frame span:nth-child(2) { top: 0; right: 0; border-top: 2px solid; border-right: 2px solid; }
+.hunt-frame span:nth-child(3) { bottom: 0; left: 0; border-bottom: 2px solid; border-left: 2px solid; }
+.hunt-frame span:nth-child(4) { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; }
+.hunt-rec { animation: hunt-whisper-fade 1.6s steps(2) infinite; }
+.hunt-tool { background: color-mix(in oklab, var(--background) 60%, transparent); backdrop-filter: blur(6px); border-color: color-mix(in oklab, var(--ghost) 50%, transparent); }
+@media (prefers-reduced-motion: reduce) { .hunt-rec { animation: none; } }
