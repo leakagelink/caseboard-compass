@@ -4,7 +4,7 @@ import { isUnlocked, level, useCases, useSave } from "@/lib/progress";
 import { LocationStart } from "@/components/LocationStart";
 import { Shell } from "@/components/Shell";
 import { Button } from '@/components/ui/button';
-import { ArrowUpRight, LockKeyhole, CheckCheck, Radar, Crosshair } from 'lucide-react';
+import { ArrowUpRight, LockKeyhole, CheckCheck, Radar, Crosshair, Camera } from 'lucide-react';
 import cityScene from '@/assets/case-city.jpg';
 import { useCallback, useState } from 'react';
 import { GameIntro } from '@/components/GameIntro';
@@ -49,7 +49,7 @@ function CaseMap() {
           <p className="mb-2 text-[10px] uppercase tracking-widest text-signal">{current ? 'Active investigation' : 'Sector cleared'}</p>
           <h2 className="font-display max-w-lg text-3xl sm:text-4xl">{current?.title ?? 'No unfinished cases'}</h2>
           <p className="mt-2 text-xs text-muted-foreground">{current ? `${current.difficulty} · ${current.rewardXp} XP · ${current.clues.length} clues` : 'Every secret in this sector has been uncovered.'}</p>
-          {current && <Button asChild className="mt-5 h-11"><Link to="/case/$caseId" params={{ caseId: current.slug }}><Crosshair />{save.cases[current.id]?.inspected.length ? 'Continue Investigation' : 'Start New Case'}<ArrowUpRight /></Link></Button>}
+          {current && <div className="mt-5 flex flex-wrap gap-2"><Button asChild className="h-11"><Link to="/case/$caseId/hunt" params={{ caseId: current.slug }}><Camera />Open live camera<ArrowUpRight /></Link></Button><Button asChild variant="outline" className="h-11"><Link to="/case/$caseId" params={{ caseId: current.slug }}><Crosshair />{save.cases[current.id]?.inspected.length ? 'Continue Investigation' : 'Start New Case'}</Link></Button></div>}
         </div>
       </div>
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_2fr]">

@@ -4,6 +4,8 @@ import { isUnlocked, useCases, useSave } from "@/lib/progress";
 import { Section, Shell } from "@/components/Shell";
 import cityScene from '@/assets/case-city.jpg';
 import ghostImage from '@/assets/ghost.png';
+import { Button } from '@/components/ui/button';
+import { Camera, FolderSearch } from 'lucide-react';
 
 export const Route = createFileRoute("/case/$caseId/")({
   loader: ({ params }) => {
@@ -84,14 +86,8 @@ function Dossier() {
           <p className="text-center text-sm text-muted-foreground">This case is locked. Solve the previous case first.</p>
         ) : (
           <>
-            <Link to="/case/$caseId/evidence" params={{ caseId }} className="block rounded-md bg-primary py-3 text-center font-display text-primary-foreground">
-              {p?.inspected.length ? "Continue Investigation" : "Open Evidence Board"}
-            </Link>
-            {p?.deduced && (
-              <Link to="/case/$caseId/hunt" params={{ caseId }} className="block rounded-md border border-ghost py-3 text-center font-display text-ghost">
-                {p.solved ? "Replay Ghost Encounter" : "Begin Ghost Encounter"}
-              </Link>
-            )}
+            <Button asChild className="h-12 w-full"><Link to="/case/$caseId/hunt" params={{ caseId }}><Camera />{p?.solved ? 'Replay Ghost Encounter' : 'Open live camera'}</Link></Button>
+            <Button asChild variant="outline" className="h-12 w-full"><Link to="/case/$caseId/evidence" params={{ caseId }}><FolderSearch />{p?.inspected.length ? 'Continue Investigation' : 'Open Evidence Board'}</Link></Button>
           </>
         )}
       </div>

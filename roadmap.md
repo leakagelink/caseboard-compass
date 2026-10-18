@@ -1,4 +1,5 @@
 # Phase 1 completion
+- [ ] Make live camera access visible on the map and dossier, allow a permission-based preview before deduction, and verify the camera path without bypassing encounter rules.
 - [x] Add animated ghost splash and Yes/No location invitation; 7 targeted tests pass, signed-in Yes saves the area and reload retains it, No opens the map, mobile/desktop and reduced motion verified.
 - [x] Upgrade game presentation with cinematic case scenery, animated archive, evidence tiles, bestiary portraits and combat feedback; gameplay rules unchanged.
 - [x] Use free local background music synthesis and built-in story narration; no paid API or automatic story generation.
