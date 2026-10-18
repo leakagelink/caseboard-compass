@@ -31,14 +31,14 @@ export function GameIntro({ onEnter }: { onEnter: () => void }) {
     return () => window.clearTimeout(timer);
   }, [stage]);
 
-  return <main className={`ghost-opening ghost-opening-${stage}`} aria-label="CASE ZERO game opening">
+  return <main className={`ghost-opening ghost-opening-${stage}`} aria-label="Bhoot Chor: Ghost Hunt AR game opening">
     <div className="intro-art" aria-hidden="true"><img src={ghostScene} alt="" width={1024} height={1536} fetchPriority="high" /><div className="intro-vignette" /></div>
     <div className="intro-rain" aria-hidden="true" />
     <div className="intro-noise scanlines" aria-hidden="true" />
     <div className="intro-scan" aria-hidden="true" />
     <div className="intro-edge intro-edge-left" aria-hidden="true" /><div className="intro-edge intro-edge-right" aria-hidden="true" />
     <header className="intro-header">
-      <div className="flex items-center gap-2 text-xs text-ghost"><Fingerprint className="h-6 w-6" /><span className="font-display">CZ / PARANORMAL UNIT</span></div>
+      <div className="flex items-center gap-2 text-xs text-ghost"><Fingerprint className="h-6 w-6" /><span className="font-display">BC / PARANORMAL UNIT</span></div>
       <MusicControl />
     </header>
     <div className="intro-target" aria-hidden="true"><span /><Crosshair className="h-5 w-5" /><span /></div>
@@ -46,7 +46,8 @@ export function GameIntro({ onEnter }: { onEnter: () => void }) {
 
     {stage === 'splash' ? <section key="splash" className="intro-content intro-splash-content">
       <p className="intro-eyebrow"><span />THE DEAD STILL HAVE SECRETS<span /></p>
-      <h1 className="intro-title font-display" data-text="CASE ZERO">CASE <span>ZERO</span></h1>
+      <h1 className="intro-title font-display" data-text="BHOOT CHOR">BHOOT <span>CHOR</span></h1>
+      <p className="intro-title-sub">Ghost Hunt AR</p>
       <p className="intro-tagline">The thief is dead. The case isn’t.</p>
       <div className="intro-boot" role="status"><Radar className="h-4 w-4" /><span>Establishing contact…</span><span className="intro-loading-dots">•••</span></div>
       <div className="intro-progress" aria-hidden="true"><span /></div>
@@ -59,6 +60,6 @@ export function GameIntro({ onEnter }: { onEnter: () => void }) {
       <LocationStart invitation onLocated={enter} onSkip={enter} />
       <p className="intro-disclaimer">Fictional cases · Browser practice<br />True spatial AR requires the native phone app.</p>
     </section>}
-    <footer className="intro-footer"><span><ShieldCheck className="h-3 w-3" />PLAY SAFE. STAY AWARE.</span><span>DETECTIVE ACCESS / CZ</span></footer>
+    <footer className="intro-footer"><span><ShieldCheck className="h-3 w-3" />PLAY SAFE. STAY AWARE.</span><span>DETECTIVE ACCESS / BC</span></footer>
   </main>;
 }
