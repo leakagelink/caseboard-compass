@@ -27,9 +27,9 @@ describe('Camera preview does not bypass investigation', () => {
   });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); });
   const open = () => {
-    const component = Route.options.component;
-    if (!component) throw new Error('Missing encounter component');
-    render(<component />);
+    const Component = Route.options.component;
+    if (!Component) throw new Error('Missing encounter component');
+    render(<Component />);
   };
   it('opens a preview before deduction without sending a gameplay mutation', async () => {
     open();
