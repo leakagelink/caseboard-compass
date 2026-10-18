@@ -1,4 +1,5 @@
 # Phase 1 completion
+- [x] Integrate supplied appearance, idle and approach ghost videos into camera/practice encounters with browser-compatible WebM plus original MP4 fallback. Signed-in simulated-camera appearance/idle playback, mute, pause and mobile rendering verified; clip transition/failure tests pass. Physical camera and audible phone playback remain device checks.
 - [x] Make live camera access visible on the map and dossier; signed-in camera preview opens and closes with a simulated camera, 16 targeted tests pass, and preview cannot mutate progress. Physical Android permissions and native AR remain unverified.
 - [x] Add animated ghost splash and Yes/No location invitation; 7 targeted tests pass, signed-in Yes saves the area and reload retains it, No opens the map, mobile/desktop and reduced motion verified.
 - [x] Upgrade game presentation with cinematic case scenery, animated archive, evidence tiles, bestiary portraits and combat feedback; gameplay rules unchanged.
