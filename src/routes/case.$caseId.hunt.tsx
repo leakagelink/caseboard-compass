@@ -5,7 +5,7 @@ import { StoryPlayback } from '@/components/StoryPlayback';
 import { emptyCase, isUnlocked, useCases, useSave } from "@/lib/progress";
 import { Bar } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
-import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch } from "lucide-react";
+import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch, Eye, Flashlight } from "lucide-react";
 import { GhostAnimation } from '@/components/GhostAnimation';
 import { MusicControl, useGameAudio } from '@/components/GameAudio';
 import cityScene from '@/assets/case-city.jpg';
@@ -51,6 +51,9 @@ function HuntReady({ c }: { c: GameCase }) {
   const [camError, setCamError] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [now, setNow] = useState(0);
+  const [vision, setVision] = useState<'cold' | 'night' | 'spirit'>('cold');
+  const [torch, setTorch] = useState(false);
+  useEffect(() => { if (!camera) { setTorch(false); return; } const id = setInterval(() => setNow(Date.now()), 400); return () => clearInterval(id); }, [camera]);
   const [effect, setEffect] = useState<{ kind: string; sequence: number } | null>(null);
   const previousHp = useRef(e?.hp ?? 100);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -114,16 +117,31 @@ function HuntReady({ c }: { c: GameCase }) {
   }, [phase, e?.ghostHp, revealed, c.ghost.hp, setIntensity]);
   useEffect(() => () => setIntensity(0), [setIntensity]);
   const cooldown = (at: number, duration: number) => Math.max(0, at + duration - now);
+  // Presentation-only HUD readings derived from encounter state.
+  const closeness = phase === 'fight' && e ? 1 - e.ghostHp / c.ghost.hp : 0;
+  const emf = phase === 'fight' ? Math.min(5, 1.2 + closeness * 3 + (revealed ? 1.2 : 0) + ((now / 400) % 1) * 0.4) : 0.4 + ((now / 900) % 1) * 0.3;
+  const emfText = phase !== 'fight' ? 'Signal shaant hai… abhi' : revealed ? 'Woh saamne hai — vaar karo!' : emf > 3 ? 'Woh bahut paas hai…' : 'Kuch hil raha hai…';
+  const whispers = ['koi yahan hai…', 'peeche mat dekhna…', 'maine kuch nahi chura…', 'tum mujhe nahi pakad sakte…'];
+  const whisper = whispers[Math.floor(now / 5000) % whispers.length];
+  const toggleTorch = async () => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    try { await track?.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] }); setTorch(!torch); } catch { setCamError('Torch is not supported on this device.'); }
+  };
   const actionLabel = c.ghost.mode === 'release' ? 'Expose' : 'Banish';
   return <div className="relative min-h-screen overflow-hidden bg-background">
-    {camera ? <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover" /> : <><img src={cityScene} alt="Fictional practice encounter environment" width={1536} height={1024} className="scene-image absolute inset-0 h-full w-full" /><div className="scene-shade absolute inset-0" /></>}
+    {camera ? <video ref={videoRef} playsInline muted className={`absolute inset-0 h-full w-full object-cover ${vision === 'night' ? 'hunt-night' : vision === 'spirit' ? 'hunt-spirit' : 'hunt-cold'}`} /> : <><img src={cityScene} alt="Fictional practice encounter environment" width={1536} height={1024} className="scene-image absolute inset-0 h-full w-full" /><div className="scene-shade absolute inset-0" /></>}
     {phase === 'fight' && <div className="spectral-sweep" />}
     {phase === 'fight' && effect && <div key={effect.sequence} className={`combat-flash ${effect.kind === 'damage' ? 'combat-damage' : ''}`} />}
-    {camera && <><div className="hunt-vignette pointer-events-none absolute inset-0" /><div className="hunt-fog pointer-events-none absolute inset-0" /><div className="hunt-glitch pointer-events-none absolute inset-0" /></>}
+    {camera && <><div className="hunt-vignette pointer-events-none absolute inset-0" /><div className="hunt-fog pointer-events-none absolute inset-0" /><div className="hunt-glitch pointer-events-none absolute inset-0" /><div className="hunt-frame pointer-events-none absolute inset-3"><span /><span /><span /><span /></div><p className="hunt-rec pointer-events-none absolute left-5 top-16 font-display text-[10px] uppercase tracking-[0.3em] text-primary">● REC · {vision.toUpperCase()}</p></>}
+    {camera && <div className="absolute right-3 top-1/3 z-20 flex flex-col gap-2">
+      <Button size="icon" variant="outline" aria-label="Change vision mode" title="Vision: normal / night / spirit" onClick={() => setVision(v => v === 'cold' ? 'night' : v === 'night' ? 'spirit' : 'cold')} className="hunt-tool"><Eye /></Button>
+      <Button size="icon" variant="outline" aria-label={torch ? 'Torch off' : 'Torch on'} title="Torch" onClick={() => void toggleTorch()} className={`hunt-tool ${torch ? 'text-signal' : ''}`}><Flashlight /></Button>
+    </div>}
     {phase === 'fight' && camera && <div className="hunt-radar pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />}
-    {phase === 'fight' && camera && !revealed && <p className="hunt-whisper pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 text-center font-display text-sm uppercase tracking-[0.4em] text-ghost/70">koi yahan hai…</p>}
+    {camera && <div className="pointer-events-none absolute bottom-40 left-4 z-10 w-40 rounded-md bg-background/60 p-2 backdrop-blur"><p className="font-display text-[10px] uppercase tracking-widest text-ghost">EMF · {emf.toFixed(1)}</p><div className="mt-1 flex gap-0.5">{[0,1,2,3,4].map(i => <span key={i} className={`h-3 flex-1 rounded-sm ${emf > i ? (i >= 3 ? 'bg-primary' : 'bg-ghost') : 'bg-muted'} ${emf > i && i >= 3 ? 'animate-pulse' : ''}`} />)}</div><p className="mt-1 text-[10px] text-muted-foreground">{emfText}</p></div>}
+    {phase === 'fight' && camera && !revealed && <p className="hunt-whisper pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 text-center font-display text-sm uppercase tracking-[0.4em] text-ghost/70">{whisper}</p>}
     <div className="scanlines pointer-events-none absolute inset-0" />
-    {phase === 'fight' && e && <><GhostAnimation name={c.ghost.name} closeness={1 - e.ghostHp / c.ghost.hp} revealed={revealed} muted={muted} /><div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" /></>}
+    {(phase === 'fight' || (phase === 'won' && started)) && e && <><GhostAnimation name={c.ghost.name} closeness={1 - e.ghostHp / c.ghost.hp} revealed={revealed} muted={muted} defeated={phase === 'won'} cue={effect ? { kind: effect.kind === 'damage' ? 'attack' : effect.kind === 'strike' ? 'hit' : effect.kind === 'dodge' ? 'disappear' : 'hit', sequence: effect.sequence } : null} />{phase === 'fight' && <div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" />}</>}
     <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
       <div className="mb-1 flex justify-end"><MusicControl /></div>
       <div className="flex items-center justify-between gap-2 text-xs"><Link to="/case/$caseId" params={{ caseId }} onClick={stopCamera} className="text-muted-foreground">← Exit</Link><span className="font-display text-ghost">SCANNER · {camera ? 'CAMERA OVERLAY' : 'PRACTICE'}</span><Button variant="ghost" size="icon" title={muted ? 'Enable sound' : 'Mute sound'} aria-label={muted ? 'Enable sound' : 'Mute sound'} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button></div>
