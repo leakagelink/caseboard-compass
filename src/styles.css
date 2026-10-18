@@ -203,6 +203,7 @@
 .intro-eyebrow > span { width: 20px; height: 1px; background: var(--ghost); }
 .intro-title { font-size: 62px; line-height: 1.05; letter-spacing: 0; text-shadow: var(--intro-glow); animation: intro-title-reveal 1.2s ease both; }
 .intro-title > span { display: block; color: var(--ghost); font-size: 84px; }
+.intro-title-sub { margin-top: 10px; font-size: 12px; letter-spacing: .42em; text-transform: uppercase; color: var(--foreground); text-shadow: var(--intro-glow); animation: intro-title-reveal 1.6s .25s ease both; }
 .intro-tagline { margin-top: 12px; font-size: 14px; color: var(--foreground); }
 .intro-boot { display: flex; justify-content: center; align-items: center; gap: 9px; margin-top: 30px; font-size: 10px; color: var(--ghost); }
 .intro-loading-dots { animation: signal-pulse 1s ease infinite; }
