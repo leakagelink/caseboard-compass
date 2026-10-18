@@ -81,15 +81,6 @@ function HuntReady({ c }: { c: GameCase }) {
     previousHp.current = e?.hp ?? 100;
   }, [e?.hp, phase]);
   const { setIntensity } = useGameAudio();
-  useEffect(() => {
-    if (phase === 'fight' && e) {
-      const closeness = 1 - e.ghostHp / c.ghost.hp;
-      setIntensity(Math.min(1, closeness * 0.85 + (revealed ? 0.25 : 0)));
-    } else {
-      setIntensity(0);
-    }
-  }, [phase, e?.ghostHp, revealed, c.ghost.hp, setIntensity]);
-  useEffect(() => () => setIntensity(0), [setIntensity]);
   const sound = (frequency: number) => {
     if (muted) return;
     try { audioRef.current ??= new AudioContext(); const ctx = audioRef.current; void ctx.resume(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.frequency.value = frequency; gain.gain.setValueAtTime(0.045, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.18); } catch { /* Sound is optional; gameplay remains available. */ }
