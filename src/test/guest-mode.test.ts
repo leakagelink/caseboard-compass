@@ -16,10 +16,13 @@ describe('guest mode (Case 001 only, local)', () => {
     let s = guestSave();
     s = applyAction(s, CASES, { caseId: 'CASE-001', kind: 'start' }, 1000).state;
     let now = 1000;
-    for (let i = 0; i < 40 && s.encounters?.['CASE-001']?.phase === 'fight'; i++) {
-      now += 6000;
+    for (let i = 0; i < 12 && s.encounters?.['CASE-001']?.phase === 'fight'; i++) {
       s = applyAction(s, CASES, { caseId: 'CASE-001', kind: 'scan' }, now).state;
       s = applyAction(s, CASES, { caseId: 'CASE-001', kind: 'strike' }, now + 800).state;
+      s = applyAction(s, CASES, { caseId: 'CASE-001', kind: 'strike' }, now + 1600).state;
+      s = applyAction(s, CASES, { caseId: 'CASE-001', kind: 'strike' }, now + 2400).state;
+      s = applyAction(s, CASES, { caseId: 'CASE-001', kind: 'dodge' }, now + 3100).state;
+      now += 6000;
     }
     expect(s.encounters?.['CASE-001']?.phase).toBe('won');
   });
