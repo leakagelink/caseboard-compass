@@ -130,7 +130,7 @@ function HuntReady({ c }: { c: GameCase }) {
   };
   const command = async (kind: 'scan' | 'strike' | 'dodge') => { sound(kind === 'scan' ? 650 : kind === 'strike' ? 110 : 320); setEffect(prev => ({ kind, sequence: (prev?.sequence ?? 0) + 1 })); await act({ caseId: c.id, kind }); };
   const isLocationCase = c.id.startsWith('LOC-');
-  const allowed = Boolean(user && (p.deduced || isLocationCase) && isUnlocked(cases, save, c));
+  const allowed = Boolean(isGuest || (user && (p.deduced || isLocationCase) && isUnlocked(cases, save, c)));
   const revealed = Boolean(e && now < e.revealedUntil);
   useEffect(() => {
     if (phase === 'fight' && e) {
