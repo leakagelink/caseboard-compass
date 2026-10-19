@@ -255,6 +255,12 @@
 .ghost-animation-visible { opacity: .95; }
 .ghost-animation-hidden { opacity: .16; filter: blur(2px); }
 @media (max-width: 639px) { .ghost-animation { top: 56%; width: min(68vw, 280px); height: 40svh; } }
+.ghost-tap-target { left: 50%; top: 49%; width: min(56vw, 260px); height: min(40svh, 440px); transform: translate(-50%, -50%); background: transparent; -webkit-tap-highlight-color: transparent; }
+.ghost-tap-target:disabled { cursor: wait; }
+@media (max-width: 639px) { .ghost-tap-target { top: 56%; width: min(56vw, 230px); height: 32svh; } }
+.ghost-tap-mark { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 9999px; border: 2px solid var(--primary); box-shadow: 0 0 18px var(--primary); pointer-events: none; animation: ghost-tap-burst .45s ease-out forwards; }
+@keyframes ghost-tap-burst { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ghost-tap-mark { animation: none; opacity: .6; } }
 .hunt-vignette { background: radial-gradient(ellipse at center, transparent 38%, color-mix(in oklab, var(--background) 82%, transparent) 100%); }
 .hunt-fog { background: linear-gradient(0deg, color-mix(in oklab, var(--ghost) 9%, transparent), transparent 32%, transparent 68%, color-mix(in oklab, var(--ghost) 7%, transparent)); animation: hunt-fog-drift 11s ease-in-out infinite alternate; }
 .hunt-glitch { background: repeating-linear-gradient(0deg, transparent 0 6px, color-mix(in oklab, var(--ghost) 4%, transparent) 6px 7px); opacity: .5; animation: hunt-glitch-flicker 7s steps(1) infinite; }
