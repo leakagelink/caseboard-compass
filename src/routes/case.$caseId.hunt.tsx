@@ -48,13 +48,14 @@ function HuntReady({ c }: { c: GameCase }) {
   // Guest mode: signed-out players may try Case 001 only, fully on-device — nothing is saved online.
   const isGuest = !user && c.id === 'CASE-001';
   const [guestSave, setGuestSave] = useState<CloudSave>(() => { const s = structuredClone(emptySave); s.cases['CASE-001'] = { ...structuredClone(emptyCase), deduced: true }; return s; });
+  const guestRef = useRef(guestSave); guestRef.current = guestSave;
   const [guestBusy, setGuestBusy] = useState(false);
   const guestAct = async (action: GameAction) => {
     setGuestBusy(true);
     try {
-      const now = Date.now();
-      let result: { state: CloudSave; message?: string } | null = null;
-      setGuestSave(prev => { result = applyAction(prev, CASES, action, now); return result.state; });
+      const result = applyAction(guestRef.current, CASES, action, Date.now());
+      guestRef.current = result.state;
+      setGuestSave(result.state);
       return result;
     } catch { return null; }
     finally { setGuestBusy(false); }
