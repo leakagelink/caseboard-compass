@@ -7,7 +7,7 @@ const state = vi.hoisted(() => ({ user: { id: 'player' } as { id: string } | nul
 vi.mock('@tanstack/react-router', () => ({ createFileRoute: () => (options: any) => ({ options, useParams: () => ({ caseId: '001' }) }), Link: ({ children }: any) => <a>{children}</a>, notFound: () => new Error('Missing case') }));
 vi.mock('@/lib/progress', async () => {
   const { CASES } = await import('@/data/cases');
-  return { emptyCase: { inspected: [], deduced: false, solved: false }, isUnlocked: () => true, useCases: () => ({ cases: CASES }), useSave: () => ({ ...state, cases: CASES, loading: false, busy: false, error: null, retry: vi.fn() }) };
+  return { emptyCase: { inspected: [], deduced: false, solved: false }, emptySave: { cases: {}, xp: 0, hints: 3, flawless: [] }, isUnlocked: () => true, useCases: () => ({ cases: CASES }), useSave: () => ({ ...state, cases: CASES, loading: false, busy: false, error: null, retry: vi.fn() }) };
 });
 vi.mock('@/components/GameAudio', () => ({ MusicControl: () => null, useGameAudio: () => ({ playing: false, toggle: () => {}, narrating: () => {}, setIntensity: () => {}, error: '' }) }));
 vi.mock('@/components/StoryPlayback', () => ({ StoryPlayback: () => null }));
