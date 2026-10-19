@@ -2,7 +2,8 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { CASES, type GameCase } from "@/data/cases";
 import { StoryPlayback } from '@/components/StoryPlayback';
-import { emptyCase, isUnlocked, useCases, useSave } from "@/lib/progress";
+import { emptyCase, emptySave, isUnlocked, useCases, useSave } from "@/lib/progress";
+import { applyAction, type CloudSave, type GameAction } from "@/lib/game-engine";
 import { Bar } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
 import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch, Eye, Flashlight, Settings2 } from "lucide-react";
@@ -43,7 +44,24 @@ function Hunt() {
 function HuntReady({ c }: { c: GameCase }) {
   const { caseId } = Route.useParams();
   const { cases } = useCases();
-  const { save, act, user, loading, busy, error, retry } = useSave();
+  const { save: cloudSave, act: cloudAct, user, loading, busy: cloudBusy, error, retry } = useSave();
+  // Guest mode: signed-out players may try Case 001 only, fully on-device — nothing is saved online.
+  const isGuest = !user && c.id === 'CASE-001';
+  const [guestSave, setGuestSave] = useState<CloudSave>(() => { const s = structuredClone(emptySave); s.cases['CASE-001'] = { ...structuredClone(emptyCase), deduced: true }; return s; });
+  const [guestBusy, setGuestBusy] = useState(false);
+  const guestAct = async (action: GameAction) => {
+    setGuestBusy(true);
+    try {
+      const now = Date.now();
+      let result: { state: CloudSave; message?: string } | null = null;
+      setGuestSave(prev => { result = applyAction(prev, CASES, action, now); return result.state; });
+      return result;
+    } catch { return null; }
+    finally { setGuestBusy(false); }
+  };
+  const save = isGuest ? guestSave : cloudSave;
+  const act = isGuest ? guestAct : cloudAct;
+  const busy = isGuest ? guestBusy : cloudBusy;
   const p = save.cases[c.id] ?? emptyCase;
   const e = save.encounters?.[c.id];
   const [started, setStarted] = useState(false);
@@ -112,7 +130,7 @@ function HuntReady({ c }: { c: GameCase }) {
   };
   const command = async (kind: 'scan' | 'strike' | 'dodge') => { sound(kind === 'scan' ? 650 : kind === 'strike' ? 110 : 320); setEffect(prev => ({ kind, sequence: (prev?.sequence ?? 0) + 1 })); await act({ caseId: c.id, kind }); };
   const isLocationCase = c.id.startsWith('LOC-');
-  const allowed = Boolean(user && (p.deduced || isLocationCase) && isUnlocked(cases, save, c));
+  const allowed = Boolean(isGuest || (user && (p.deduced || isLocationCase) && isUnlocked(cases, save, c)));
   const revealed = Boolean(e && now < e.revealedUntil);
   useEffect(() => {
     if (phase === 'fight' && e) {
@@ -164,10 +182,10 @@ function HuntReady({ c }: { c: GameCase }) {
       {phase === 'fight' && e && <div className="mt-3 space-y-2 rounded-md bg-background/80 p-3 backdrop-blur"><div className="flex justify-between text-xs"><span className="text-primary">{c.ghost.name}</span><span>{e.ghostHp}/{c.ghost.hp}</span></div><Bar value={e.ghostHp} max={c.ghost.hp} tone="primary" /><div className="flex justify-between text-xs"><span className="text-ghost">You</span><span>{e.hp}/100</span></div><Bar value={e.hp} max={100} tone="ghost" /><p aria-live="polite" className="min-h-10 pt-1 text-xs text-muted-foreground">{e.log}</p></div>}
       <div className="flex-1" />
       {phase === 'paused' && <section className="border-t border-ghost bg-background/95 py-6"><h1 className="font-display text-2xl">Encounter paused</h1><p className="mt-3 text-sm text-muted-foreground">Health and combat timers are frozen. Resume within 15 minutes; up to 5 pauses per attempt.</p><Button disabled={busy} onClick={() => void resume()} className="mt-4 w-full"><Play />Resume in practice mode</Button></section>}
-       {phase === 'intro' && <section className="border-t border-ghost bg-background/90 py-6"><p className="text-xs uppercase text-primary">{c.id} · {camera ? 'Camera preview' : 'Ghost scanner'}</p><h1 className="font-display mt-2 text-2xl">{c.ghost.name}</h1>{isLocationCase && <p className="mt-2 text-sm text-ghost">Is location ka chor abhi bhi yahan bhatakta hai. Camera kholo, use dhoondo, aur khatam karo — kahani jeetne ke baad khulegi.</p>}{camera && <p role="status" className="mt-3 text-sm text-ghost">Live camera connected · Preview only</p>}{loading ? <p role="status" className="mt-3">Loading encounter…</p> : !allowed && <p className="mt-3 text-sm text-signal">{!user ? 'Sign in to hunt this ghost.' : !isUnlocked(cases, save, c) ? 'This case is locked or unpublished.' : 'Camera ready to preview. Solve the evidence board to unlock the ghost encounter.'}</p>}{camError && <p role="alert" className="mt-3 text-sm text-primary">{camError}</p>}<div className="mt-4 space-y-2">{camera && !allowed ? <div className="space-y-2">{!user && <p role="alert" className="text-sm text-signal">Camera chal raha hai, par shikaar shuru karne ke liye sign in zaroori hai.</p>}<Button variant="outline" onClick={stopCamera} className="h-12 w-full"><CameraOff />Close camera</Button></div> : <Button disabled={busy || requesting || loading} onClick={() => void startAR()} className="h-12 w-full"><Camera />{requesting ? 'Opening camera…' : allowed ? 'Start camera encounter' : 'Open live camera'}</Button>}{!allowed && !isLocationCase && isUnlocked(cases, save, c) && user && <Button asChild variant="outline" className="h-12 w-full"><Link to="/case/$caseId/evidence" params={{ caseId }}><FolderSearch />Solve evidence board</Link></Button>}{!user ? <Button asChild className="h-12 w-full"><Link to="/auth">Sign in to start the hunt</Link></Button> : <Button disabled={!allowed || busy || requesting} variant="outline" onClick={() => void begin()} className="h-12 w-full border-ghost text-ghost">Practice Mode (no camera)</Button>}</div><p className="mt-3 text-xs text-muted-foreground">Camera video stays on your device and is never recorded. Stay in a safe indoor space. This is a camera overlay, not spatial AR tracking.</p></section>}
+       {phase === 'intro' && <section className="border-t border-ghost bg-background/90 py-6"><p className="text-xs uppercase text-primary">{c.id} · {camera ? 'Camera preview' : 'Ghost scanner'}</p><h1 className="font-display mt-2 text-2xl">{c.ghost.name}</h1>{isLocationCase && <p className="mt-2 text-sm text-ghost">Is location ka chor abhi bhi yahan bhatakta hai. Camera kholo, use dhoondo, aur khatam karo — kahani jeetne ke baad khulegi.</p>}{camera && <p role="status" className="mt-3 text-sm text-ghost">Live camera connected · Preview only</p>}{isGuest && <p className="mt-3 text-sm text-ghost">Guest Mode — sirf Case 001. Progress save nahi hoga; poora game ke liye sign up karein.</p>}{loading && !isGuest ? <p role="status" className="mt-3">Loading encounter…</p> : !allowed && <p className="mt-3 text-sm text-signal">{!user ? 'Sign in to hunt this ghost.' : !isUnlocked(cases, save, c) ? 'This case is locked or unpublished.' : 'Camera ready to preview. Solve the evidence board to unlock the ghost encounter.'}</p>}{camError && <p role="alert" className="mt-3 text-sm text-primary">{camError}</p>}<div className="mt-4 space-y-2">{camera && !allowed ? <div className="space-y-2">{!user && !isGuest && <p role="alert" className="text-sm text-signal">Camera chal raha hai, par shikaar shuru karne ke liye sign in zaroori hai.</p>}<Button variant="outline" onClick={stopCamera} className="h-12 w-full"><CameraOff />Close camera</Button></div> : <Button disabled={busy || requesting || loading} onClick={() => void startAR()} className="h-12 w-full"><Camera />{requesting ? 'Opening camera…' : allowed ? 'Start camera encounter' : 'Open live camera'}</Button>}{!allowed && !isLocationCase && isUnlocked(cases, save, c) && user && <Button asChild variant="outline" className="h-12 w-full"><Link to="/case/$caseId/evidence" params={{ caseId }}><FolderSearch />Solve evidence board</Link></Button>}{!user && !isGuest ? <Button asChild className="h-12 w-full"><Link to="/auth">Sign in to start the hunt</Link></Button> : <Button disabled={!allowed || busy || requesting} variant="outline" onClick={() => void begin()} className="h-12 w-full border-ghost text-ghost">Practice Mode (no camera)</Button>}{isGuest && <Button asChild variant="outline" className="h-12 w-full"><Link to="/auth">Sign up free — sabhi levels unlock karein</Link></Button>}</div><p className="mt-3 text-xs text-muted-foreground">Camera video stays on your device and is never recorded. Stay in a safe indoor space. This is a camera overlay, not spatial AR tracking.</p></section>}
       {phase === 'fight' && e && <div className="grid grid-cols-3 gap-3 pb-2"><Button aria-label="Scan" disabled={busy || cooldown(e.scanAt,5000)>0} variant="outline" onClick={() => void command('scan')} className="h-16 flex-col border-ghost text-ghost"><Radar /><span>{cooldown(e.scanAt,5000)>0 ? `${Math.ceil(cooldown(e.scanAt,5000)/1000)}s` : 'Scan'}</span></Button><Button disabled={busy || cooldown(e.strikeAt,700)>0} onClick={() => void command('strike')} className="h-16 flex-col"><Zap />{actionLabel}</Button><Button aria-label="Dodge" disabled={busy || cooldown(e.dodgeAt,4000)>0} variant="outline" onClick={() => void command('dodge')} className="h-16 flex-col border-ghost text-ghost"><Shield /><span>{cooldown(e.dodgeAt,4000)>0 ? `${Math.ceil(cooldown(e.dodgeAt,4000)/1000)}s` : 'Dodge'}</span></Button></div>}
       {phase === 'lost' && <section className="border-t border-primary bg-background/95 py-6"><h1 className="font-display text-2xl">You were overwhelmed</h1><p className="mt-3 text-sm">Catch your breath and try again.</p><Button disabled={busy} onClick={() => void begin()} className="mt-4 w-full">Retry (practice)</Button><Button variant="outline" className="mt-2 w-full" onClick={() => setStarted(false)}>Back to briefing</Button></section>}
-      {phase === 'won' && <section className="max-h-[80vh] overflow-y-auto border-t border-ghost bg-background/95 py-6"><p className="text-xs uppercase text-ghost">Case Solved · {c.id}</p><h1 className="font-display mt-2 text-2xl">The ghost was {c.ghost.trueName}</h1><StoryPlayback text={c.reveal} /><p className="mt-4 text-sm text-ghost">{save.xp} XP total · Saved online</p><p className="mt-1 text-xs text-muted-foreground">Rewards are granted only on your first solve.</p><Button asChild className="mt-4 w-full"><Link to="/">Back to Case Map</Link></Button><Button asChild variant="outline" className="mt-2 w-full"><Link to="/profile">View Bestiary</Link></Button></section>}
+      {phase === 'won' && <section className="max-h-[80vh] overflow-y-auto border-t border-ghost bg-background/95 py-6"><p className="text-xs uppercase text-ghost">Case Solved · {c.id}</p><h1 className="font-display mt-2 text-2xl">The ghost was {c.ghost.trueName}</h1><StoryPlayback text={c.reveal} />{isGuest ? <p className="mt-4 text-sm text-signal">Guest win! Progress save nahi hua — agle levels ke liye free account banayein.</p> : <><p className="mt-4 text-sm text-ghost">{save.xp} XP total · Saved online</p><p className="mt-1 text-xs text-muted-foreground">Rewards are granted only on your first solve.</p></>}<Button asChild className="mt-4 w-full"><Link to="/">Back to Case Map</Link></Button><Button asChild variant="outline" className="mt-2 w-full"><Link to="/profile">View Bestiary</Link></Button></section>}
     </div>
   </div>;
 }
