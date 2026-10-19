@@ -72,10 +72,11 @@ export function applyAction(state: CloudSave, cases: GameCase[], action: GameAct
     if (action.kind === 'dodge' && now - e.dodgeAt >= 4000) { e.dodgeAt = now; e.dodgeUntil = now + 1200; e.log = 'Evading…'; }
     if (action.kind === 'strike' && now - e.strikeAt >= 700) {
       e.strikeAt = now;
-      if (now >= e.revealedUntil) e.log = 'Scan first — the entity is hidden.';
-      else {
-        const damage = c.ghost.mode === 'release' ? 18 : 15;
-        e.ghostHp = Math.max(0, e.ghostHp - damage); e.log = `Direct hit! −${damage}`;
+      {
+        // Every strike lands; a scan-revealed ghost takes a critical hit.
+        const critical = now < e.revealedUntil;
+        const damage = critical ? (c.ghost.mode === 'release' ? 18 : 15) : 8;
+        e.ghostHp = Math.max(0, e.ghostHp - damage); e.log = critical ? `Critical hit! −${damage}` : `Hit! −${damage} · Scan karo critical ke liye`;
         if (c.id === 'CASE-003' && !e.healed && e.ghostHp > 0 && e.ghostHp < c.ghost.hp * 0.3) { e.healed = true; e.ghostHp += 40; e.log = 'Undertow! The Warden regains strength.'; }
         if (e.ghostHp === 0) { e.phase = 'won'; return { state: { ...completeCase(s, c, e.hp >= 70), encounters: s.encounters } }; }
       }

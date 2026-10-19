@@ -78,6 +78,7 @@ function HuntReady({ c }: { c: GameCase }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [prefs, setPrefs] = useState({ fx: true, whispers: true, shake: true });
   const [shaking, setShaking] = useState(false);
+  const [tapMark, setTapMark] = useState<{ x: number; y: number; sequence: number } | null>(null);
   useEffect(() => { try { const s = localStorage.getItem('casezero-camera-prefs'); if (s) setPrefs(p => ({ ...p, ...JSON.parse(s) })); } catch { /* defaults */ } }, []);
   const setPref = (k: 'fx' | 'whispers' | 'shake', v: boolean) => setPrefs(p => { const n = { ...p, [k]: v }; try { localStorage.setItem('casezero-camera-prefs', JSON.stringify(n)); } catch { /* optional */ } return n; });
   useEffect(() => { if (!camera) { setTorch(false); return; } const id = setInterval(() => setNow(Date.now()), 400); return () => clearInterval(id); }, [camera]);
@@ -177,6 +178,7 @@ function HuntReady({ c }: { c: GameCase }) {
     {phase === 'fight' && camera && prefs.whispers && !revealed && <p className="hunt-whisper pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 text-center font-display text-sm uppercase tracking-[0.4em] text-ghost/70">{whisper}</p>}
     <div className="scanlines pointer-events-none absolute inset-0" />
     {(phase === 'fight' || (phase === 'won' && started)) && e && <><GhostAnimation name={c.ghost.name} closeness={1 - e.ghostHp / c.ghost.hp} revealed={revealed} muted={muted} defeated={phase === 'won'} cue={effect ? { kind: effect.kind === 'damage' ? 'attack' : effect.kind === 'strike' ? 'hit' : effect.kind === 'dodge' ? 'disappear' : 'hit', sequence: effect.sequence } : null} />{phase === 'fight' && <div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" />}</>}
+    {phase === 'fight' && e && <button type="button" aria-label={`Tap ghost to ${actionLabel.toLowerCase()}`} disabled={busy || cooldown(e.strikeAt, 700) > 0} onPointerDown={ev => { const r = ev.currentTarget.getBoundingClientRect(); setTapMark({ x: ev.clientX - r.left, y: ev.clientY - r.top, sequence: Date.now() }); void command('strike'); }} className="ghost-tap-target absolute z-20 cursor-crosshair touch-manipulation rounded-full">{tapMark && <span key={tapMark.sequence} className="ghost-tap-mark" style={{ left: tapMark.x, top: tapMark.y }} />}</button>}
     <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
       <div className="mb-1 flex justify-end"><MusicControl /></div>
       <div className="flex items-center justify-between gap-2 text-xs"><Link to="/case/$caseId" params={{ caseId }} onClick={stopCamera} className="text-muted-foreground">← Exit</Link><span className="font-display text-ghost">SCANNER · {camera ? 'CAMERA OVERLAY' : 'PRACTICE'}</span><Button variant="ghost" size="icon" title={muted ? 'Enable sound' : 'Mute sound'} aria-label={muted ? 'Enable sound' : 'Mute sound'} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button></div>
