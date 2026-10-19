@@ -6,8 +6,16 @@ import up from '@/assets/mascot-up.mp4.asset.json';
 import left from '@/assets/mascot-left.mp4.asset.json';
 import right from '@/assets/mascot-right.mp4.asset.json';
 import poke from '@/assets/mascot-poke.mp4.asset.json';
+import sitW from '@/assets/mascot-sit.webm.asset.json';
+import naughtyW from '@/assets/mascot-naughty.webm.asset.json';
+import sleepW from '@/assets/mascot-sleep.webm.asset.json';
+import upW from '@/assets/mascot-up.webm.asset.json';
+import leftW from '@/assets/mascot-left.webm.asset.json';
+import rightW from '@/assets/mascot-right.webm.asset.json';
+import pokeW from '@/assets/mascot-poke.webm.asset.json';
 
 export type MascotClip = 'sit' | 'naughty' | 'sleep' | 'up' | 'left' | 'right' | 'poke';
+const webm: Record<string, string> = { sit: sitW.url, naughty: naughtyW.url, sleep: sleepW.url, up: upW.url, left: leftW.url, right: rightW.url, poke: pokeW.url };
 export const mascotClips: Record<MascotClip, string> = { sit: sit.url, naughty: naughty.url, sleep: sleep.url, up: up.url, left: left.url, right: right.url, poke: poke.url };
 const IDLE_SLEEP_MS = 20000;
 
@@ -62,6 +70,6 @@ export function GhostMascot() {
   if (failed) return null;
   const style = x == null ? undefined : { left: `${x}px`, right: 'auto', transform: 'translateX(-50%)' };
   return <div className="ghost-mascot pointer-events-none" style={style} aria-hidden="true" data-clip={clip}>
-    <video key={clip} src={mascotClips[clip]} autoPlay={!reduced} muted playsInline loop preload="auto" onLoadedMetadata={(e) => { e.currentTarget.playbackRate = ['left', 'right', 'up'].includes(clip) ? 2 : 1; }} onError={() => setFailed(true)} />
+    <video key={clip} autoPlay={!reduced} muted playsInline loop preload="auto" onLoadedMetadata={(e) => { e.currentTarget.playbackRate = ['left', 'right', 'up'].includes(clip) ? 2 : 1; }} ><source src={webm[clip]} type="video/webm" /><source src={mascotClips[clip]} type="video/mp4" onError={() => setFailed(true)} /></video>
   </div>;
 }
