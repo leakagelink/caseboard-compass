@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useGame } from './GameProvider';
 import { Button } from './ui/button';
 import { MusicControl } from './GameAudio';
+import { GhostMascot } from './GhostMascot';
 import { Fingerprint, FolderSearch, UserRound, Shield } from 'lucide-react';
 
 export function Shell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {
@@ -17,6 +18,7 @@ export function Shell({ children, nav = true }: { children: ReactNode; nav?: boo
         {error && <div role="alert" className="mb-4 border border-primary p-3 text-sm"><p>{error}</p><Button variant="link" onClick={retry}>Retry</Button></div>}
         {children}
       </main>
+      {nav && <GhostMascot />}
       {nav && (
         <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur">
           <div className="mx-auto grid max-w-md grid-cols-3 text-center text-xs">
