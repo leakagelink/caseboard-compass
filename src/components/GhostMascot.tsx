@@ -60,7 +60,7 @@ export function GhostMascot() {
   }, []);
 
   if (failed) return null;
-  const style = x == null ? undefined : { left: `${x}px`, right: 'auto' };
+  const style = x == null ? undefined : { left: `${x}px`, right: 'auto', transform: 'translateX(-50%)' };
   return <div className="ghost-mascot pointer-events-none" style={style} aria-hidden="true" data-clip={clip}>
     <video key={clip} src={mascotClips[clip]} autoPlay={!reduced} muted playsInline loop preload="auto" onLoadedMetadata={(e) => { e.currentTarget.playbackRate = ['left', 'right', 'up'].includes(clip) ? 2 : 1; }} onError={() => setFailed(true)} />
   </div>;
