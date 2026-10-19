@@ -45,6 +45,8 @@ function useGameState() {
   };
   const act = async (action: GameAction) => {
     if (!user) { setError('Sign in to save your investigation.'); return null; }
+    // A background tick may hold the lock for a moment; wait briefly so player taps are never dropped.
+    for (let i = 0; actionLock.current && i < 20; i++) await new Promise(r => setTimeout(r, 100));
     if (actionLock.current) return null;
     actionLock.current = true;
     setBusy(true); setError(null);

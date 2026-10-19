@@ -50,14 +50,16 @@ function HuntReady({ c }: { c: GameCase }) {
   const [guestSave, setGuestSave] = useState<CloudSave>(() => { const s = structuredClone(emptySave); s.cases['CASE-001'] = { ...structuredClone(emptyCase), deduced: true }; return s; });
   const guestRef = useRef(guestSave); guestRef.current = guestSave;
   const [guestBusy, setGuestBusy] = useState(false);
+  const [guestError, setGuestError] = useState<string | null>(null);
   const guestAct = async (action: GameAction) => {
     setGuestBusy(true);
     try {
       const result = applyAction(guestRef.current, CASES, action, Date.now());
       guestRef.current = result.state;
       setGuestSave(result.state);
+      setGuestError(null);
       return result;
-    } catch { return null; }
+    } catch (err) { setGuestError(err instanceof Error ? err.message : 'Action failed.'); return null; }
     finally { setGuestBusy(false); }
   };
   const save = isGuest ? guestSave : cloudSave;
@@ -178,7 +180,7 @@ function HuntReady({ c }: { c: GameCase }) {
     <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
       <div className="mb-1 flex justify-end"><MusicControl /></div>
       <div className="flex items-center justify-between gap-2 text-xs"><Link to="/case/$caseId" params={{ caseId }} onClick={stopCamera} className="text-muted-foreground">← Exit</Link><span className="font-display text-ghost">SCANNER · {camera ? 'CAMERA OVERLAY' : 'PRACTICE'}</span><Button variant="ghost" size="icon" title={muted ? 'Enable sound' : 'Mute sound'} aria-label={muted ? 'Enable sound' : 'Mute sound'} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button></div>
-      {error && <div role="alert" className="mt-3 bg-background/90 p-3 text-sm text-primary"><p>{error}</p><Button variant="outline" size="sm" onClick={retry}>Retry connection</Button></div>}
+      {(error || guestError) && <div role="alert" className="mt-3 bg-background/90 p-3 text-sm text-primary"><p>{error ?? guestError}</p>{error && <Button variant="outline" size="sm" onClick={retry}>Retry connection</Button>}</div>}
       {phase === 'fight' && <div className="mt-2 flex justify-end"><Button variant="outline" size="icon" aria-label="Pause encounter" title="Pause encounter" disabled={busy} onClick={() => void pause()}><Pause /></Button></div>}
       {phase === 'fight' && e && <div className="mt-3 space-y-2 rounded-md bg-background/80 p-3 backdrop-blur"><div className="flex justify-between text-xs"><span className="text-primary">{c.ghost.name}</span><span>{e.ghostHp}/{c.ghost.hp}</span></div><Bar value={e.ghostHp} max={c.ghost.hp} tone="primary" /><div className="flex justify-between text-xs"><span className="text-ghost">You</span><span>{e.hp}/100</span></div><Bar value={e.hp} max={100} tone="ghost" /><p aria-live="polite" className="min-h-10 pt-1 text-xs text-muted-foreground">{e.log}</p></div>}
       <div className="flex-1" />
