@@ -291,3 +291,6 @@
 .hunt-shake { animation: hunt-shake .42s ease-in-out; }
 @keyframes hunt-shake { 0%,100% { transform: none; } 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, -2px); } 80% { transform: translate(3px, 2px); } }
 @media (prefers-reduced-motion: reduce) { .hunt-shake { animation: none; } }
+.ghost-mascot { position: fixed; z-index: 45; right: 20px; bottom: 44px; width: 96px; height: 150px; mix-blend-mode: screen; transition: left .9s cubic-bezier(.5,0,.3,1); }
+.ghost-mascot video { width: 100%; height: 100%; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { .ghost-mascot { transition: none; } }
