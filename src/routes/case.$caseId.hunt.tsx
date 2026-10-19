@@ -50,14 +50,16 @@ function HuntReady({ c }: { c: GameCase }) {
   const [guestSave, setGuestSave] = useState<CloudSave>(() => { const s = structuredClone(emptySave); s.cases['CASE-001'] = { ...structuredClone(emptyCase), deduced: true }; return s; });
   const guestRef = useRef(guestSave); guestRef.current = guestSave;
   const [guestBusy, setGuestBusy] = useState(false);
+  const [guestError, setGuestError] = useState<string | null>(null);
   const guestAct = async (action: GameAction) => {
     setGuestBusy(true);
     try {
       const result = applyAction(guestRef.current, CASES, action, Date.now());
       guestRef.current = result.state;
       setGuestSave(result.state);
+      setGuestError(null);
       return result;
-    } catch { return null; }
+    } catch (err) { setGuestError(err instanceof Error ? err.message : 'Action failed.'); return null; }
     finally { setGuestBusy(false); }
   };
   const save = isGuest ? guestSave : cloudSave;
