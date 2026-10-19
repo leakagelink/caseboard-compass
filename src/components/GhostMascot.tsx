@@ -46,7 +46,7 @@ export function GhostMascot() {
       clearTimeout(idle.current);
       idle.current = window.setTimeout(() => setClip((c) => (c === 'sit' || c === 'naughty' ? 'sleep' : c)), IDLE_SLEEP_MS);
     };
-    if (store.clip && Date.now() < store.until) later(rest, store.until - Date.now());
+    if (store.clip && Date.now() < store.until) { const left = store.until - Date.now(); if (store.clip !== 'poke') later(() => { store.clip = 'poke'; setClip('poke'); }, Math.max(0, left - 700)); later(rest, left); }
     const naughtyTimer = window.setInterval(() => setClip((c) => (c === 'sit' ? 'naughty' : c === 'naughty' ? 'sit' : c)), 11000);
     const onTap = (e: PointerEvent) => {
       armIdle();
