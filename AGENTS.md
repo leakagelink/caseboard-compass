@@ -24,3 +24,4 @@
 - Keep cinematic scenery and motion presentation-only, with shared semantic effect tokens and reduced-motion fallbacks; visual feedback must not alter server-validated combat.
 - Keep uploaded ghost clips in a presentation-only GhostAnimation layer using asset pointers and screen blending; playback, clip transitions, mute and reduced-motion fallback must never mutate combat or pretend to provide spatial tracking.
 - Keep the session-scoped opening on the case-map route and reuse LocationStart for explicit location consent; skipping must never request coordinates or change saved progress.
+- Keep the cute mascot (GhostMascot) presentation-only on nav screens: it reacts to taps via a capture listener but never blocks or delays navigation or game actions.
