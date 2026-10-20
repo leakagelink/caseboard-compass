@@ -4,6 +4,7 @@ import { useRouter } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { mascotCue } from '@/components/GhostMascot';
 import { CASES } from '@/data/cases';
 import { emptySave, type CaseOverride } from '@/lib/game';
 import type { CloudSave, GameAction } from '@/lib/game-engine';
@@ -27,7 +28,7 @@ function useGameState() {
       if (!['SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event)) return;
       setUser(session?.user ?? null); setAuthLoading(false);
       void router.invalidate();
-      if (event === 'SIGNED_OUT') queryClient.removeQueries({ queryKey: ['player'] });
+      if (event === 'SIGNED_OUT') { queryClient.removeQueries({ queryKey: ['player'] }); mascotCue('vanish', 4000); }
       else void queryClient.invalidateQueries({ queryKey: ['player'] });
     });
     return () => { active = false; data.subscription.unsubscribe(); };
