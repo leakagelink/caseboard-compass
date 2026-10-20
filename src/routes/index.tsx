@@ -6,6 +6,10 @@ import { Shell } from "@/components/Shell";
 import { Button } from '@/components/ui/button';
 import { ArrowUpRight, LockKeyhole, CheckCheck, Radar, Crosshair, Camera } from 'lucide-react';
 import cityScene from '@/assets/case-city.jpg';
+import { CaseSceneVideo } from '@/components/CaseSceneVideo';
+
+// 30s story clips for the mission card backdrop; filled once the videos are uploaded.
+const CASE_SCENE_CLIPS: string[] = [];
 import { useCallback, useState } from 'react';
 import { GameIntro } from '@/components/GameIntro';
 
