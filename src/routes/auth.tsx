@@ -6,6 +6,7 @@ import '@lovable.dev/cloud-auth-js/styles.css';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Shell } from '@/components/Shell';
+import { mascotCue } from '@/components/GhostMascot';
 import { useGame } from '@/components/GameProvider';
 
 export const Route = createFileRoute('/auth')({ head: () => ({ meta: [ { title: 'Detective Sign In | Bhoot Chor' }, { name: 'description', content: 'Sign in to keep your ghost cases, detective XP and achievements online.' }, { property: 'og:title', content: 'Detective Sign In | Bhoot Chor' }, { property: 'og:description', content: 'Return to your investigation from any device.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' } ] }), component: Auth });
@@ -34,6 +35,7 @@ function Auth() {
         const r = await supabase.auth.signInWithPassword({ email, password });
         if (r.error) throw r.error;
       }
+      mascotCue('wave', 6000);
       void navigate({ to: '/' });
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not finish. Please try again.'); }
     finally { setPending(false); }

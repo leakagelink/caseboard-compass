@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch, Eye, Flashlight, Settings2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { GhostAnimation } from '@/components/GhostAnimation';
+import { mascotCue } from '@/components/GhostMascot';
 import { MusicControl, useGameAudio } from '@/components/GameAudio';
 import cityScene from '@/assets/case-city.jpg';
 
@@ -107,6 +108,8 @@ function HuntReady({ c }: { c: GameCase }) {
     return () => { clearInterval(clock); clearInterval(tick); };
   }, [phase, c.id]);
   useEffect(() => { if (phase === 'won' || phase === 'lost') stopCamera(); }, [phase]);
+  // Mascot celebrates a win and panics on a loss — presentation only.
+  useEffect(() => { if (phase === 'won') mascotCue('celebrate', 8000); else if (phase === 'lost') mascotCue('scared', 8000); }, [phase]);
   useEffect(() => {
     if (phase === 'fight' && e && e.hp < previousHp.current) setEffect(prev => ({ kind: 'damage', sequence: (prev?.sequence ?? 0) + 1 }));
     previousHp.current = e?.hp ?? 100;

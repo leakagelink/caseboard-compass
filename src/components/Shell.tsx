@@ -1,13 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useGame } from './GameProvider';
 import { Button } from './ui/button';
 import { MusicControl } from './GameAudio';
-import { GhostMascot } from './GhostMascot';
+import { GhostMascot, mascotCue, mascotRest } from './GhostMascot';
 import { Fingerprint, FolderSearch, UserRound, Shield } from 'lucide-react';
 
 export function Shell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {
   const { user, loading, busy, error, retry, isAdmin } = useGame();
+  // The mascot thinks while a save is running — presentation only.
+  useEffect(() => { if (busy) mascotCue('think', 20000, true); else mascotRest('think'); }, [busy]);
   return (
     <div className="game-shell min-h-screen">
       <main className={`screen-enter mx-auto px-5 pt-6 ${nav ? "pb-28" : "pb-10"}`}>
