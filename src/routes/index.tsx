@@ -6,6 +6,10 @@ import { Shell } from "@/components/Shell";
 import { Button } from '@/components/ui/button';
 import { ArrowUpRight, LockKeyhole, CheckCheck, Radar, Crosshair, Camera } from 'lucide-react';
 import cityScene from '@/assets/case-city.jpg';
+import { CaseSceneVideo } from '@/components/CaseSceneVideo';
+
+// 30s story clips for the mission card backdrop; filled once the videos are uploaded.
+const CASE_SCENE_CLIPS: string[] = [];
 import { useCallback, useState } from 'react';
 import { GameIntro } from '@/components/GameIntro';
 
@@ -42,7 +46,7 @@ function CaseMap() {
       </div>
 
       <div className="mission-scene relative mt-6 overflow-hidden">
-        <img src={cityScene} alt="A fictional spectral thief in a rain-soaked city alley" width={1536} height={1024} className="scene-image absolute inset-0 h-full w-full" />
+        <CaseSceneVideo clips={CASE_SCENE_CLIPS} poster={cityScene} alt="A fictional spectral thief in a rain-soaked city alley" />
         <div className="scene-shade absolute inset-0" /><div className="spectral-sweep" />
         <div className="absolute left-5 top-5 flex items-center gap-2 text-[10px] uppercase tracking-widest text-ghost"><Radar className="h-4 w-4" />Fictional case sector</div>
         <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8">
