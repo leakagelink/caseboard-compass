@@ -101,7 +101,7 @@ function GhostModel({ closeness, revealed, cue, defeated }: Props) {
     const g = group.current;
     if (!g) return;
     const nowMs = performance.now();
-    let scale = 0.62 * (1 + closeness * 0.18);
+    let scale = 3.4 * (1 + closeness * 0.18);
     let opacity = revealed || defeated ? 1 : 0.78;
     const flash = Math.max(0, (flashUntil.current - nowMs) / 450);
     if (defeatStart.current !== null) {
@@ -109,7 +109,7 @@ function GhostModel({ closeness, revealed, cue, defeated }: Props) {
       opacity = 1 - p;
       scale *= 1 - p * 0.2;
     }
-    g.position.set(0, -0.62 * (scale / 0.62) * 0.55, 0);
+    g.position.set(0, -scale * 0.5 - 0.35, 0);
     g.scale.setScalar(Math.max(0.001, scale));
     for (const m of materials) { m.opacity = opacity; m.emissiveIntensity = 0.45 + flash; m.transparent = opacity < 0.99; }
   });
