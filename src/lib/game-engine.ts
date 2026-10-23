@@ -4,7 +4,7 @@ import { completeCase, emptyCase, isUnlocked, type Save, type Verdict } from './
 export type Encounter = { hp: number; ghostHp: number; phase: 'fight' | 'paused' | 'won' | 'lost'; lastAttack: number; scanAt: number; strikeAt: number; dodgeAt: number; revealedUntil: number; dodgeUntil: number; healed: boolean; log: string; pausedAt?: number; pauseCount?: number; powerMul?: number };
 export type RequestReceipt = { requestId: string; fingerprint: string; revision: number; message?: string };
 export type CloudSave = Save & { encounters?: Record<string, Encounter>; locationCases?: GameCase[]; selectedArea?: string; receipts?: RequestReceipt[]; nativeRate?: { windowAt: number; count: number } };
-export type GameAction = { caseId: string; kind: 'inspect' | 'judge' | 'accuse' | 'hint' | 'start' | 'tick' | 'scan' | 'strike' | 'dodge' | 'pause' | 'resume'; clueId?: string | undefined; verdict?: Verdict | undefined; suspectId?: string | undefined; difficulty?: 'easy' | 'hard' | 'veryHard' };
+export type GameAction = { caseId: string; kind: 'inspect' | 'judge' | 'accuse' | 'hint' | 'start' | 'tick' | 'scan' | 'strike' | 'dodge' | 'pause' | 'resume'; clueId?: string | undefined; verdict?: Verdict | undefined; suspectId?: string | undefined; difficulty?: 'easy' | 'hard' | 'veryHard' | undefined };
 export function applyAction(state: CloudSave, cases: GameCase[], action: GameAction, now: number): { state: CloudSave; message?: string } {
   const c = cases.find(x => x.id === action.caseId);
   if (!c || !isUnlocked(cases, state, c)) throw new Error('This case is locked or unpublished.');
