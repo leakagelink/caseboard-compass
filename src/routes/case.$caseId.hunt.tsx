@@ -1,5 +1,5 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { createFileRoute, ClientOnly, Link, notFound } from "@tanstack/react-router";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CASES, type GameCase } from "@/data/cases";
 import { StoryPlayback } from '@/components/StoryPlayback';
 import { emptyCase, emptySave, isUnlocked, useCases, useSave } from "@/lib/progress";
@@ -8,7 +8,6 @@ import { Bar } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
 import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch, Eye, Flashlight, Settings2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { GhostAnimation } from '@/components/GhostAnimation';
 import { mascotCue } from '@/components/GhostMascot';
 import { MusicControl, useGameAudio } from '@/components/GameAudio';
 import cityScene from '@/assets/case-city.jpg';
