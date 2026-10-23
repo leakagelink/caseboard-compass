@@ -53,6 +53,6 @@ describe('Camera preview does not bypass investigation', () => {
     state.save.cases[c.id] = { inspected: [], deduced: true, solved: false };
     open();
     fireEvent.click(screen.getByRole('button', { name: 'Start camera encounter' }));
-    await waitFor(() => expect(state.act).toHaveBeenCalledWith({ caseId: c.id, kind: 'start' }));
+    await waitFor(() => expect(state.act).toHaveBeenCalledWith({ caseId: c.id, kind: 'start', difficulty: 'easy' }));
   });
 });
