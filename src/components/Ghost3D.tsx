@@ -3,7 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
-import ghostAsset from '@/assets/ghost-3d.glb.asset.json';
+import ghostAsset from '@/assets/ghost-rigged.glb.asset.json';
 import ghostImg from '@/assets/ghost.png';
 import type { GhostCue } from './GhostAnimation';
 
