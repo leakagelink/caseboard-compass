@@ -17,17 +17,20 @@ export function signalFor(aim: { yaw: number; pitch: number }, ghost: { yaw: num
   const dy = angleDiff(aim.yaw, ghost.yaw);
   const dp = ghost.pitch - aim.pitch;
   const dist = Math.hypot(dy, dp);
-  return Math.max(0, 1 - dist / cone);
+  const near = Math.max(0, 1 - dist / cone);
+  // Far-field hint: a faint signal is always present so the player knows which way to turn.
+  const far = Math.max(0, 1 - dist / 180) * 0.3;
+  return Math.max(near, far);
 }
 
 /** Ghost opacity rises with signal; weak signals stay nearly invisible. */
 export function visibilityFor(signal: number, found: boolean) {
   if (found) return 1;
-  return Math.min(0.85, Math.pow(signal, 2.2) * 0.85);
+  return Math.min(0.85, 0.06 + Math.pow(signal, 1.8) * 0.8);
 }
 
 /** Pick a hiding spot well away from the current aim. */
 export function hideSpot(aimYaw: number, pitchRange: number, rand: () => number = Math.random) {
-  const away = 90 + rand() * 90;
+  const away = 60 + rand() * 60;
   return { yaw: aimYaw + (rand() < 0.5 ? -away : away), pitch: (rand() * 2 - 1) * pitchRange };
 }
