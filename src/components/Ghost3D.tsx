@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { MeshoptDecoder } from 'meshoptimizer';
@@ -7,7 +7,7 @@ import ghostAsset from '@/assets/ghost-animated.glb.asset.json';
 import ghostImg from '@/assets/ghost.png';
 import type { GhostCue } from './GhostAnimation';
 
-type Props = { name: string; closeness: number; revealed: boolean; cue?: GhostCue; defeated?: boolean };
+type Props = { name: string; closeness: number; revealed: boolean; cue?: GhostCue; defeated?: boolean; visibility?: number; style?: CSSProperties };
 type Clip = 'Idle' | 'Appearance' | 'Approach' | 'Attack' | 'HitReaction' | 'Dodge' | 'Defeat' | 'Taunt';
 
 /** Cue kind → one-shot clip and playback speed (clips are 5s; combat cues need to be snappy). */
@@ -18,7 +18,7 @@ const CUE_CLIP: Record<string, { clip: Clip; speed: number }> = {
 };
 
 /** Animated ghost model — presentation only, never sends a combat action. */
-function GhostModel({ closeness, revealed, cue, defeated }: Props) {
+function GhostModel({ closeness, revealed, cue, defeated, visibility }: Props) {
   const { scene, animations } = useGLTF(ghostAsset.url, true, true, loader => { loader.setMeshoptDecoder(MeshoptDecoder); });
   const group = useRef<THREE.Group>(null);
   const { actions, mixer } = useAnimations(animations, group);
@@ -102,7 +102,7 @@ function GhostModel({ closeness, revealed, cue, defeated }: Props) {
     if (!g) return;
     const nowMs = performance.now();
     let scale = 3.4 * (1 + closeness * 0.18);
-    let opacity = revealed || defeated ? 1 : 0.78;
+    let opacity = defeated ? 1 : visibility ?? (revealed ? 1 : 0.78);
     const flash = Math.max(0, (flashUntil.current - nowMs) / 450);
     if (defeatStart.current !== null) {
       const p = Math.min(1, Math.max(0, (nowMs - defeatStart.current - 2200) / 1500));
@@ -137,7 +137,7 @@ export function Ghost3D(props: Props) {
   const still = <div className="ghost-animation pointer-events-none ghost-animation-visible"><img src={ghostImg} alt={props.name} width={768} height={1024} className="h-full w-full object-contain" /></div>;
   if (reducedMotion) return still;
 
-  return <div className="ghost-3d pointer-events-none" aria-label={props.name}>
+  return <div className="ghost-3d pointer-events-none" style={props.style} aria-label={props.name}>
     <GLBBoundary fallback={still}>
       <Suspense fallback={still}>
         <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0.1, 9], fov: 40 }} style={{ background: 'transparent' }}>
