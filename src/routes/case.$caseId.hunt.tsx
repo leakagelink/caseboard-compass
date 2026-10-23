@@ -12,6 +12,9 @@ import { mascotCue } from '@/components/GhostMascot';
 import { MusicControl, useGameAudio } from '@/components/GameAudio';
 import cityScene from '@/assets/case-city.jpg';
 
+// 3D ghost model loads only in the browser, after hydration.
+const Ghost3D = lazy(() => import('@/components/Ghost3D').then(m => ({ default: m.Ghost3D })));
+
 export const Route = createFileRoute("/case/$caseId/hunt")({
   loader: ({ params }) => {
     const c = CASES.find((x) => x.slug === params.caseId);
@@ -179,7 +182,7 @@ function HuntReady({ c }: { c: GameCase }) {
     {camera && <div className="pointer-events-none absolute bottom-40 left-4 z-10 w-40 rounded-md bg-background/60 p-2 backdrop-blur"><p className="font-display text-[10px] uppercase tracking-widest text-ghost">EMF · {emf.toFixed(1)}</p><div className="mt-1 flex gap-0.5">{[0,1,2,3,4].map(i => <span key={i} className={`h-3 flex-1 rounded-sm ${emf > i ? (i >= 3 ? 'bg-primary' : 'bg-ghost') : 'bg-muted'} ${emf > i && i >= 3 ? 'animate-pulse' : ''}`} />)}</div><p className="mt-1 text-[10px] text-muted-foreground">{emfText}</p></div>}
     {phase === 'fight' && camera && prefs.whispers && !revealed && <p className="hunt-whisper pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 text-center font-display text-sm uppercase tracking-[0.4em] text-ghost/70">{whisper}</p>}
     <div className="scanlines pointer-events-none absolute inset-0" />
-    {(phase === 'fight' || (phase === 'won' && started)) && e && <><GhostAnimation name={c.ghost.name} closeness={1 - e.ghostHp / c.ghost.hp} revealed={revealed} muted={muted} defeated={phase === 'won'} cue={effect ? { kind: effect.kind === 'damage' ? 'attack' : effect.kind === 'strike' ? 'hit' : effect.kind === 'dodge' ? 'disappear' : 'hit', sequence: effect.sequence } : null} />{phase === 'fight' && <div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" />}</>}
+    {(phase === 'fight' || (phase === 'won' && started)) && e && <><ClientOnly fallback={null}><Suspense fallback={null}><Ghost3D name={c.ghost.name} closeness={1 - e.ghostHp / c.ghost.hp} revealed={revealed} defeated={phase === 'won'} cue={effect ? { kind: effect.kind === 'damage' ? 'attack' : effect.kind === 'strike' ? 'hit' : effect.kind === 'dodge' ? 'disappear' : 'hit', sequence: effect.sequence } : null} /></Suspense></ClientOnly>{phase === 'fight' && <div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" />}</>}
     {phase === 'fight' && e && <button type="button" aria-label={`Tap ghost to ${actionLabel.toLowerCase()}`} disabled={busy || cooldown(e.strikeAt, 700) > 0} onPointerDown={ev => { const r = ev.currentTarget.getBoundingClientRect(); setTapMark({ x: ev.clientX - r.left, y: ev.clientY - r.top, sequence: Date.now() }); void command('strike'); }} className="ghost-tap-target absolute z-20 cursor-crosshair touch-manipulation rounded-full">{tapMark && <span key={tapMark.sequence} className="ghost-tap-mark" style={{ left: tapMark.x, top: tapMark.y }} />}</button>}
     <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
       <div className="mb-1 flex justify-end"><MusicControl /></div>
