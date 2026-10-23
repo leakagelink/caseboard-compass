@@ -140,7 +140,7 @@ export function Ghost3D(props: Props) {
   return <div className="ghost-3d pointer-events-none" aria-label={props.name}>
     <GLBBoundary fallback={still}>
       <Suspense fallback={still}>
-        <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0.1, 2.6], fov: 40 }} style={{ background: 'transparent' }}>
+        <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0.1, 9], fov: 40 }} style={{ background: 'transparent' }}>
           <ambientLight intensity={1.4} />
           <hemisphereLight args={['#dff6ff', '#1a2433', 1.2]} />
           <directionalLight position={[2, 3, 4]} intensity={2.2} />
