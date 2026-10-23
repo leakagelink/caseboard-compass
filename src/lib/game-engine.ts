@@ -1,10 +1,10 @@
 import type { GameCase } from '@/data/cases';
 import { completeCase, emptyCase, isUnlocked, type Save, type Verdict } from './game';
 
-export type Encounter = { hp: number; ghostHp: number; phase: 'fight' | 'paused' | 'won' | 'lost'; lastAttack: number; scanAt: number; strikeAt: number; dodgeAt: number; revealedUntil: number; dodgeUntil: number; healed: boolean; log: string; pausedAt?: number; pauseCount?: number };
+export type Encounter = { hp: number; ghostHp: number; phase: 'fight' | 'paused' | 'won' | 'lost'; lastAttack: number; scanAt: number; strikeAt: number; dodgeAt: number; revealedUntil: number; dodgeUntil: number; healed: boolean; log: string; pausedAt?: number; pauseCount?: number; powerMul?: number };
 export type RequestReceipt = { requestId: string; fingerprint: string; revision: number; message?: string };
 export type CloudSave = Save & { encounters?: Record<string, Encounter>; locationCases?: GameCase[]; selectedArea?: string; receipts?: RequestReceipt[]; nativeRate?: { windowAt: number; count: number } };
-export type GameAction = { caseId: string; kind: 'inspect' | 'judge' | 'accuse' | 'hint' | 'start' | 'tick' | 'scan' | 'strike' | 'dodge' | 'pause' | 'resume'; clueId?: string | undefined; verdict?: Verdict | undefined; suspectId?: string | undefined };
+export type GameAction = { caseId: string; kind: 'inspect' | 'judge' | 'accuse' | 'hint' | 'start' | 'tick' | 'scan' | 'strike' | 'dodge' | 'pause' | 'resume'; clueId?: string | undefined; verdict?: Verdict | undefined; suspectId?: string | undefined; difficulty?: 'easy' | 'hard' | 'veryHard' };
 export function applyAction(state: CloudSave, cases: GameCase[], action: GameAction, now: number): { state: CloudSave; message?: string } {
   const c = cases.find(x => x.id === action.caseId);
   if (!c || !isUnlocked(cases, state, c)) throw new Error('This case is locked or unpublished.');
@@ -40,7 +40,10 @@ export function applyAction(state: CloudSave, cases: GameCase[], action: GameAct
     if (action.kind === 'start') {
       // Reopening an active encounter must never restore health or cooldowns.
       if (current?.phase === 'fight' || current?.phase === 'paused') return { state: s };
-      s.encounters[c.id] = { hp: 100, ghostHp: c.ghost.hp, phase: 'fight', lastAttack: now, scanAt: 0, strikeAt: 0, dodgeAt: 0, revealedUntil: 0, dodgeUntil: 0, healed: false, log: 'Sweep the area with your scanner.' };
+      // Higher difficulty is the player's own choice: the ghost gets more health and hits harder.
+      const hpMul = action.difficulty === 'hard' ? 1.15 : action.difficulty === 'veryHard' ? 1.3 : 1;
+      const powerMul = action.difficulty === 'hard' ? 1.3 : action.difficulty === 'veryHard' ? 1.6 : 1;
+      s.encounters[c.id] = { hp: 100, ghostHp: Math.round(c.ghost.hp * hpMul), phase: 'fight', lastAttack: now, scanAt: 0, strikeAt: 0, dodgeAt: 0, revealedUntil: 0, dodgeUntil: 0, healed: false, log: 'Sweep the area with your scanner.', ...(powerMul > 1 ? { powerMul } : {}) };
       return { state: s };
     }
     const e = s.encounters[c.id];
@@ -57,10 +60,11 @@ export function applyAction(state: CloudSave, cases: GameCase[], action: GameAct
     if (e.phase !== 'fight') return { state: s };
     if (action.kind === 'resume') return { state: s };
     const ticks = Math.floor((now - e.lastAttack) / c.ghost.attackEvery);
+    const power = Math.round(c.ghost.power * (e.powerMul ?? 1));
     for (let i = 0; i < ticks && e.hp > 0; i++) {
       e.lastAttack += c.ghost.attackEvery;
       if (e.lastAttack <= e.dodgeUntil && e.lastAttack >= e.dodgeAt) e.log = 'Dodged!';
-      else { e.hp = Math.max(0, e.hp - c.ghost.power); e.log = `${c.ghost.name} strikes! −${c.ghost.power}`; }
+      else { e.hp = Math.max(0, e.hp - power); e.log = `${c.ghost.name} strikes! −${power}`; }
     }
     if (e.hp <= 0) { e.phase = 'lost'; return { state: s }; }
     if (action.kind === 'pause') {
