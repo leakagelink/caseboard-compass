@@ -25,3 +25,4 @@
 - Keep uploaded ghost clips in a presentation-only GhostAnimation layer using asset pointers and screen blending; playback, clip transitions, mute and reduced-motion fallback must never mutate combat or pretend to provide spatial tracking.
 - Keep the session-scoped opening on the case-map route and reuse LocationStart for explicit location consent; skipping must never request coordinates or change saved progress.
 - Keep the cute mascot (GhostMascot) presentation-only on nav screens: it reacts to taps via a capture listener but never blocks or delays navigation or game actions.
+- Ghost search and difficulty modes (src/lib/ghost-search.ts) are presentation-only gates on striking; they never change server-validated damage or rewards.
