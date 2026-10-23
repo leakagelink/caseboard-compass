@@ -48,7 +48,7 @@ function GhostModel({ closeness, revealed, cue, defeated }: Props) {
     let rotY = Math.sin(t * 0.7) * 0.25;
     let rotZ = 0;
     let flash = 0;
-    let opacity = revealed || appearing < 1 || defeated ? 0.92 : 0;
+    let opacity = revealed || appearing < 1 || defeated ? 0.92 : 0.18;
 
     const active = cueRef.current;
     if (active) {
@@ -71,7 +71,7 @@ function GhostModel({ closeness, revealed, cue, defeated }: Props) {
       scale *= 1 - p * 0.3;
     }
 
-    g.position.set(0, y, z);
+    g.position.set(-0.16, y, z);
     g.rotation.set(0, rotY, rotZ);
     g.scale.setScalar(Math.max(0.001, scale));
     for (const m of materials) { m.opacity = opacity; m.emissiveIntensity = 0.35 + flash; }
