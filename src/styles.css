@@ -253,6 +253,7 @@
 }
 .ghost-animation { position: absolute; left: 50%; top: 49%; width: min(72vw, 340px); height: min(53svh, 600px); transform: translate(-50%, -50%); mix-blend-mode: screen; transition: opacity .6s ease, filter .6s ease; }
 .ghost-animation-visible { opacity: .95; }
+.ghost-3d { position: absolute; inset: 0; z-index: 5; filter: drop-shadow(0 0 18px color-mix(in oklab, var(--ghost) 70%, transparent)); }
 .ghost-animation-hidden { opacity: .16; filter: blur(2px); }
 @media (max-width: 639px) { .ghost-animation { top: 56%; width: min(68vw, 280px); height: 40svh; } }
 .ghost-tap-target { left: 50%; top: 49%; width: min(56vw, 260px); height: min(40svh, 440px); transform: translate(-50%, -50%); background: transparent; -webkit-tap-highlight-color: transparent; }

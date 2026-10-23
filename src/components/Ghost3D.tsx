@@ -36,8 +36,10 @@ function GhostModel({ closeness, revealed, cue, defeated }: Props) {
         mesh.frustumCulled = false;
         const mat = mesh.material as THREE.MeshStandardMaterial;
         mat.transparent = true;
-        mat.emissive = new THREE.Color('#59d6ff');
-        mat.emissiveIntensity = 0.35;
+        mat.depthWrite = true;
+        mat.emissive = new THREE.Color('#bfefff');
+        if (mat.map) mat.emissiveMap = mat.map;
+        mat.emissiveIntensity = 0.45;
         mats.push(mat);
       }
     });
@@ -99,17 +101,17 @@ function GhostModel({ closeness, revealed, cue, defeated }: Props) {
     const g = group.current;
     if (!g) return;
     const nowMs = performance.now();
-    let scale = 1.9 * (1 + closeness * 0.6);
-    let opacity = revealed || defeated ? 0.94 : 0.22;
+    let scale = 1.55 * (1 + closeness * 0.18);
+    let opacity = revealed || defeated ? 1 : 0.78;
     const flash = Math.max(0, (flashUntil.current - nowMs) / 450);
     if (defeatStart.current !== null) {
       const p = Math.min(1, Math.max(0, (nowMs - defeatStart.current - 2200) / 1500));
-      opacity = 0.94 * (1 - p);
+      opacity = 1 - p;
       scale *= 1 - p * 0.2;
     }
-    g.position.set(0, -0.95, 0);
+    g.position.set(0, -0.78 * (scale / 1.55), 0);
     g.scale.setScalar(Math.max(0.001, scale));
-    for (const m of materials) { m.opacity = opacity; m.emissiveIntensity = 0.35 + flash; }
+    for (const m of materials) { m.opacity = opacity; m.emissiveIntensity = 0.45 + flash; m.transparent = opacity < 0.99; }
   });
 
   return <group ref={group}><primitive object={scene} /></group>;
@@ -135,12 +137,14 @@ export function Ghost3D(props: Props) {
   const still = <div className="ghost-animation pointer-events-none ghost-animation-visible"><img src={ghostImg} alt={props.name} width={768} height={1024} className="h-full w-full object-contain" /></div>;
   if (reducedMotion) return still;
 
-  return <div className="ghost-animation pointer-events-none ghost-animation-visible" aria-label={props.name}>
+  return <div className="ghost-3d pointer-events-none" aria-label={props.name}>
     <GLBBoundary fallback={still}>
       <Suspense fallback={still}>
         <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0.1, 2.6], fov: 40 }} style={{ background: 'transparent' }}>
-          <ambientLight intensity={0.7} />
-          <directionalLight position={[2, 3, 4]} intensity={1.2} />
+          <ambientLight intensity={1.4} />
+          <hemisphereLight args={['#dff6ff', '#1a2433', 1.2]} />
+          <directionalLight position={[2, 3, 4]} intensity={2.2} />
+          <directionalLight position={[-3, 2, -2]} color="#59d6ff" intensity={2.5} />
           <pointLight position={[0, 1, 2]} color="#59d6ff" intensity={6} />
           <GhostModel {...props} />
         </Canvas>
