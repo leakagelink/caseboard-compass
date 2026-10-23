@@ -81,9 +81,9 @@ function GhostModel({ closeness, revealed, cue, defeated }: Props) {
 }
 
 class GLBBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+  override render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
 /** 3D ghost rendered over the camera feed; falls back to the still portrait without WebGL or with reduced motion. */
