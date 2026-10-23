@@ -1,27 +1,39 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useGLTF } from '@react-three/drei';
+import { useAnimations, useGLTF } from '@react-three/drei';
 import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
-import ghostAsset from '@/assets/ghost-rigged.glb.asset.json';
+import ghostAsset from '@/assets/ghost-animated.glb.asset.json';
 import ghostImg from '@/assets/ghost.png';
 import type { GhostCue } from './GhostAnimation';
 
 type Props = { name: string; closeness: number; revealed: boolean; cue?: GhostCue; defeated?: boolean };
+type Clip = 'Idle' | 'Appearance' | 'Approach' | 'Attack' | 'HitReaction' | 'Dodge' | 'Defeat' | 'Taunt';
 
-/** Procedural motion for the static ghost model — presentation only, never sends a combat action. */
+/** Cue kind → one-shot clip and playback speed (clips are 5s; combat cues need to be snappy). */
+const CUE_CLIP: Record<string, { clip: Clip; speed: number }> = {
+  attack: { clip: 'Attack', speed: 2.2 },
+  hit: { clip: 'HitReaction', speed: 2.6 },
+  disappear: { clip: 'Dodge', speed: 2.4 },
+};
+
+/** Animated ghost model — presentation only, never sends a combat action. */
 function GhostModel({ closeness, revealed, cue, defeated }: Props) {
-  const { scene } = useGLTF(ghostAsset.url, true, true, loader => { loader.setMeshoptDecoder(MeshoptDecoder); });
+  const { scene, animations } = useGLTF(ghostAsset.url, true, true, loader => { loader.setMeshoptDecoder(MeshoptDecoder); });
   const group = useRef<THREE.Group>(null);
-  const born = useRef(performance.now());
-  const cueRef = useRef<{ kind: string; start: number } | null>(null);
+  const { actions, mixer } = useAnimations(animations, group);
+  const current = useRef<Clip | null>(null);
+  const oneShot = useRef(false);
+  const flashUntil = useRef(0);
   const defeatStart = useRef<number | null>(null);
+  const baseRef = useRef<Clip>('Idle');
 
   const materials = useMemo(() => {
     const mats: THREE.MeshStandardMaterial[] = [];
     scene.traverse(obj => {
       const mesh = obj as THREE.Mesh;
       if (mesh.isMesh) {
+        mesh.frustumCulled = false;
         const mat = mesh.material as THREE.MeshStandardMaterial;
         mat.transparent = true;
         mat.emissive = new THREE.Color('#59d6ff');
@@ -32,47 +44,70 @@ function GhostModel({ closeness, revealed, cue, defeated }: Props) {
     return mats;
   }, [scene]);
 
-  useEffect(() => { if (cue && !defeated) cueRef.current = { kind: cue.kind, start: performance.now() }; }, [cue?.sequence]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (defeated && defeatStart.current === null) defeatStart.current = performance.now(); }, [defeated]);
+  const play = (clip: Clip, opts: { once?: boolean; speed?: number; fade?: number } = {}) => {
+    const next = actions[clip];
+    if (!next) return;
+    const prev = current.current ? actions[current.current] : null;
+    next.reset();
+    next.setLoop(opts.once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
+    next.clampWhenFinished = !!opts.once;
+    next.timeScale = opts.speed ?? 1;
+    next.play();
+    if (prev && prev !== next) next.crossFadeFrom(prev, opts.fade ?? 0.25, false);
+    current.current = clip;
+    oneShot.current = !!opts.once;
+  };
 
-  useFrame(({ clock }) => {
+  baseRef.current = revealed && closeness > 0.35 ? 'Approach' : 'Idle';
+
+  // Entrance, then return to the looping base clip whenever a one-shot finishes.
+  useEffect(() => {
+    play('Appearance', { once: true, speed: 1.6, fade: 0 });
+    const onDone = () => { if (defeatStart.current === null) play(baseRef.current); };
+    mixer.addEventListener('finished', onDone);
+    return () => mixer.removeEventListener('finished', onDone);
+  }, [actions, mixer]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Switch loop when reveal / closeness changes (not during one-shots).
+  useEffect(() => {
+    if (!oneShot.current && defeatStart.current === null && current.current !== baseRef.current) play(baseRef.current);
+  }, [baseRef.current]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!cue || defeated) return;
+    const m = CUE_CLIP[cue.kind];
+    if (m) play(m.clip, { once: true, speed: m.speed, fade: 0.12 });
+    if (cue.kind !== 'disappear') flashUntil.current = performance.now() + 450;
+  }, [cue?.sequence]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (defeated && defeatStart.current === null) {
+      defeatStart.current = performance.now();
+      play('Defeat', { once: true, speed: 1.3, fade: 0.2 });
+    }
+  }, [defeated]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Occasional naughty taunt while lurking unrevealed.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (!oneShot.current && !revealed && defeatStart.current === null) play('Taunt', { once: true, speed: 1.4 });
+    }, 9000);
+    return () => window.clearInterval(id);
+  }, [revealed]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useFrame(() => {
     const g = group.current;
     if (!g) return;
-    const t = clock.elapsedTime;
     const nowMs = performance.now();
-    const appearing = Math.min(1, (nowMs - born.current) / 1400);
-
-    let scale = 1.9 * (1 + closeness * 0.8) * appearing;
-    let y = -0.95 + Math.sin(t * 1.6) * 0.06;
-    let z = 0;
-    let rotY = Math.sin(t * 0.7) * 0.25;
-    let rotZ = 0;
-    let flash = 0;
-    let opacity = revealed || appearing < 1 || defeated ? 0.92 : 0.18;
-
-    const active = cueRef.current;
-    if (active) {
-      const p = (nowMs - active.start) / 1000;
-      if (active.kind === 'attack' && p < 0.6) {
-        const wave = Math.sin((p / 0.6) * Math.PI);
-        z = -wave * 1.1; flash = wave * 0.9; rotZ = wave * 0.06;
-      } else if (active.kind === 'hit' && p < 0.5) {
-        rotZ = Math.sin(p * 40) * 0.09 * (1 - p / 0.5); flash = 1 - p / 0.5;
-      } else if (active.kind === 'disappear' && p < 0.9) {
-        opacity *= Math.abs(Math.cos((p / 0.9) * Math.PI));
-      } else if (p >= 0.9) cueRef.current = null;
+    let scale = 1.9 * (1 + closeness * 0.6);
+    let opacity = revealed || defeated ? 0.94 : 0.22;
+    const flash = Math.max(0, (flashUntil.current - nowMs) / 450);
+    if (defeatStart.current !== null) {
+      const p = Math.min(1, Math.max(0, (nowMs - defeatStart.current - 2200) / 1500));
+      opacity = 0.94 * (1 - p);
+      scale *= 1 - p * 0.2;
     }
-
-    if (defeated && defeatStart.current !== null) {
-      const p = Math.min(1, (nowMs - defeatStart.current) / 2500);
-      y -= p * 1.4;
-      rotY += p * 2.5;
-      opacity = 0.92 * (1 - p);
-      scale *= 1 - p * 0.3;
-    }
-
-    g.position.set(-0.16, y, z);
-    g.rotation.set(0, rotY, rotZ);
+    g.position.set(0, -0.95, 0);
     g.scale.setScalar(Math.max(0.001, scale));
     for (const m of materials) { m.opacity = opacity; m.emissiveIntensity = 0.35 + flash; }
   });
@@ -103,7 +138,7 @@ export function Ghost3D(props: Props) {
   return <div className="ghost-animation pointer-events-none ghost-animation-visible" aria-label={props.name}>
     <GLBBoundary fallback={still}>
       <Suspense fallback={still}>
-        <Canvas gl={{ alpha: true, antialias: true }} camera={{ position: [0, 0.1, 2.6], fov: 40 }} style={{ background: 'transparent' }}>
+        <Canvas gl={{ alpha: true, antialias: true }} dpr={[1, 2]} camera={{ position: [0, 0.1, 2.6], fov: 40 }} style={{ background: 'transparent' }}>
           <ambientLight intensity={0.7} />
           <directionalLight position={[2, 3, 4]} intensity={1.2} />
           <pointLight position={[0, 1, 2]} color="#59d6ff" intensity={6} />
