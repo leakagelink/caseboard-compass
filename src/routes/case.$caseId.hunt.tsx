@@ -177,7 +177,7 @@ function HuntReady({ c }: { c: GameCase }) {
     return () => { window.removeEventListener('deviceorientation', onOrient); clearInterval(id); };
   }, [phase, found, cfg]); // eslint-disable-line react-hooks/exhaustive-deps
   const revealedRef = useRef(false); revealedRef.current = revealed;
-  const dragAim = (ev: React.PointerEvent) => { if (phase !== 'fight' || found || !ev.buttons) return; aimRef.current = { yaw: aimRef.current.yaw - ev.movementX * 0.3, pitch: Math.max(-60, Math.min(60, aimRef.current.pitch + ev.movementY * 0.3)) }; };
+  const dragAim = (ev: { buttons: number; movementX: number; movementY: number }) => { if (phase !== 'fight' || found || !ev.buttons) return; aimRef.current = { yaw: aimRef.current.yaw - ev.movementX * 0.3, pitch: Math.max(-60, Math.min(60, aimRef.current.pitch + ev.movementY * 0.3)) }; };
   const flicker = cfg.flicker && !found ? 0.55 + 0.45 * Math.abs(Math.sin(now / 170)) : 1;
   const ghostVisibility = visibilityFor(signal, found) * flicker;
   const ghostShift = found ? { x: 0, y: 0 } : { x: Math.max(-1.6, Math.min(1.6, aimView.dy / 30)), y: Math.max(-1.2, Math.min(1.2, -aimView.dp / 30)) };
