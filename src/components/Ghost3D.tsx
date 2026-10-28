@@ -51,6 +51,14 @@ function GhostModel({ closeness, revealed, cue, defeated, visibility, caseId }: 
     return mats;
   }, [scene]);
 
+  // Normalize every model to ~1 unit tall, feet at origin, so each case's ghost sits the same.
+  const fit = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(scene);
+    const h = box.max.y - box.min.y || 1;
+    const k = 0.98 / h;
+    return { k, y: -box.min.y * k };
+  }, [scene]);
+
   const play = (clip: Clip, opts: { once?: boolean; speed?: number; fade?: number } = {}) => {
     const next = actions[clip];
     if (!next) return;
@@ -119,7 +127,7 @@ function GhostModel({ closeness, revealed, cue, defeated, visibility, caseId }: 
     for (const m of materials) { m.opacity = opacity; m.emissiveIntensity = 0.45 + flash; m.transparent = opacity < 0.99; }
   });
 
-  return <group ref={group}><primitive object={scene} /></group>;
+  return <group ref={group}><group position={[0, fit.y, 0]} scale={fit.k}><primitive object={scene} /></group></group>;
 }
 
 class GLBBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
