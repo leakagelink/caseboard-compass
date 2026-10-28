@@ -26,3 +26,4 @@
 - Keep the session-scoped opening on the case-map route and reuse LocationStart for explicit location consent; skipping must never request coordinates or change saved progress.
 - Keep the cute mascot (GhostMascot) presentation-only on nav screens: it reacts to taps via a capture listener but never blocks or delays navigation or game actions.
 - Ghost search and difficulty modes (src/lib/ghost-search.ts) are presentation-only gates on striking; they never change server-validated damage or rewards.
+- Select bundled animated 3D ghosts by case ID in Ghost3D and normalize their framing; model swaps are presentation-only and cannot change boss rules, rewards or progression.

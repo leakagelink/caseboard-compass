@@ -5,9 +5,10 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
 import ghostAsset from '@/assets/ghost-animated.glb.asset.json';
 import wardenAsset from '@/assets/ghost-warden.glb.asset.json';
+import queenAsset from '@/assets/ghost-queen.glb.asset.json';
 
 /** Each case can have its own animated ghost model; unknown cases use the first chor ghost. */
-export const GHOST_MODELS: Record<string, string> = { 'CASE-002': wardenAsset.url };
+export const GHOST_MODELS: Record<string, string> = { 'CASE-002': wardenAsset.url, 'CASE-003': queenAsset.url };
 export const ghostModelFor = (caseId?: string) => (caseId && GHOST_MODELS[caseId]) || ghostAsset.url;
 import ghostImg from '@/assets/ghost.png';
 import type { GhostCue } from './GhostAnimation';
