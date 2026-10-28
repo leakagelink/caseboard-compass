@@ -4,10 +4,15 @@ import { useAnimations, useGLTF } from '@react-three/drei';
 import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
 import ghostAsset from '@/assets/ghost-animated.glb.asset.json';
+import wardenAsset from '@/assets/ghost-warden.glb.asset.json';
+
+/** Each case can have its own animated ghost model; unknown cases use the first chor ghost. */
+export const GHOST_MODELS: Record<string, string> = { 'CASE-002': wardenAsset.url };
+export const ghostModelFor = (caseId?: string) => (caseId && GHOST_MODELS[caseId]) || ghostAsset.url;
 import ghostImg from '@/assets/ghost.png';
 import type { GhostCue } from './GhostAnimation';
 
-type Props = { name: string; closeness: number; revealed: boolean; cue?: GhostCue; defeated?: boolean; visibility?: number; style?: CSSProperties };
+type Props = { name: string; closeness: number; revealed: boolean; cue?: GhostCue; defeated?: boolean; visibility?: number; style?: CSSProperties; caseId?: string };
 type Clip = 'Idle' | 'Appearance' | 'Approach' | 'Attack' | 'HitReaction' | 'Dodge' | 'Defeat' | 'Taunt';
 
 /** Cue kind → one-shot clip and playback speed (clips are 5s; combat cues need to be snappy). */
@@ -18,8 +23,8 @@ const CUE_CLIP: Record<string, { clip: Clip; speed: number }> = {
 };
 
 /** Animated ghost model — presentation only, never sends a combat action. */
-function GhostModel({ closeness, revealed, cue, defeated, visibility }: Props) {
-  const { scene, animations } = useGLTF(ghostAsset.url, true, true, loader => { loader.setMeshoptDecoder(MeshoptDecoder); });
+function GhostModel({ closeness, revealed, cue, defeated, visibility, caseId }: Props) {
+  const { scene, animations } = useGLTF(ghostModelFor(caseId), true, true, loader => { loader.setMeshoptDecoder(MeshoptDecoder); });
   const group = useRef<THREE.Group>(null);
   const { actions, mixer } = useAnimations(animations, group);
   const current = useRef<Clip | null>(null);
@@ -44,6 +49,14 @@ function GhostModel({ closeness, revealed, cue, defeated, visibility }: Props) {
       }
     });
     return mats;
+  }, [scene]);
+
+  // Normalize every model to ~1 unit tall, feet at origin, so each case's ghost sits the same.
+  const fit = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(scene);
+    const h = box.max.y - box.min.y || 1;
+    const k = 0.98 / h;
+    return { k, y: -box.min.y * k };
   }, [scene]);
 
   const play = (clip: Clip, opts: { once?: boolean; speed?: number; fade?: number } = {}) => {
@@ -114,7 +127,7 @@ function GhostModel({ closeness, revealed, cue, defeated, visibility }: Props) {
     for (const m of materials) { m.opacity = opacity; m.emissiveIntensity = 0.45 + flash; m.transparent = opacity < 0.99; }
   });
 
-  return <group ref={group}><primitive object={scene} /></group>;
+  return <group ref={group}><group position={[0, fit.y, 0]} scale={fit.k}><primitive object={scene} /></group></group>;
 }
 
 class GLBBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
