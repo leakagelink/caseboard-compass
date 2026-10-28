@@ -14,6 +14,7 @@ import cityScene from '@/assets/case-city.jpg';
 import { DIFFICULTY, angleDiff, hideSpot, signalFor, visibilityFor, type Difficulty } from '@/lib/ghost-search';
 
 // 3D ghost model loads only in the browser, after hydration.
+const PowerUp3D = lazy(() => import('@/components/PowerUp3D').then(m => ({ default: m.PowerUp3D })));
 const Ghost3D = lazy(() => import('@/components/Ghost3D').then(m => ({ default: m.Ghost3D })));
 
 export const Route = createFileRoute("/case/$caseId/hunt")({
@@ -123,7 +124,7 @@ function HuntReady({ c }: { c: GameCase }) {
     if (muted) return;
     try { audioRef.current ??= new AudioContext(); const ctx = audioRef.current; void ctx.resume(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.frequency.value = frequency; gain.gain.setValueAtTime(0.045, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.18); } catch { /* Sound is optional; gameplay remains available. */ }
   };
-  const begin = async () => { sound(180); const result = await act({ caseId: c.id, kind: 'start', difficulty }); if (result && activeRef.current) { orientBase.current = null; aimRef.current = { yaw: 0, pitch: 0 }; rehide(); try { const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }; void D.requestPermission?.(); } catch { /* drag still works */ } setNow(Date.now()); setStarted(true); } return Boolean(result); };
+  const begin = async () => { sound(180); const result = await act({ caseId: c.id, kind: 'start', difficulty }); if (result && activeRef.current) { orientBase.current = null; aimRef.current = { yaw: 0, pitch: 0 }; rehide(); setUsedPower({ torch: false, charm: false }); setBoostUntil(0); setCharmUntil(0); try { const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }; void D.requestPermission?.(); } catch { /* drag still works */ } setNow(Date.now()); setStarted(true); } return Boolean(result); };
   const pause = async () => { if (await act({ caseId: c.id, kind: 'pause' })) stopCamera(); };
   const resume = async () => { if (await act({ caseId: c.id, kind: 'resume' })) { setNow(Date.now()); setStarted(true); } };
   const startAR = async () => {
@@ -138,7 +139,7 @@ function HuntReady({ c }: { c: GameCase }) {
       if (activeRef.current) setCamError(err instanceof DOMException && err.name === 'NotAllowedError' ? 'Camera permission was denied. Use practice mode or allow the camera and retry.' : 'Camera is unavailable. You can still play in practice mode.');
     } finally { if (activeRef.current) setRequesting(false); }
   };
-  const command = async (kind: 'scan' | 'strike' | 'dodge') => { sound(kind === 'scan' ? 650 : kind === 'strike' ? 110 : 320); setEffect(prev => ({ kind, sequence: (prev?.sequence ?? 0) + 1 })); await act({ caseId: c.id, kind }); if (kind === 'strike' && found && Math.random() < cfg.escape * 0.35) rehide(); };
+  const command = async (kind: 'scan' | 'strike' | 'dodge') => { sound(kind === 'scan' ? 650 : kind === 'strike' ? 110 : 320); setEffect(prev => ({ kind, sequence: (prev?.sequence ?? 0) + 1 })); await act({ caseId: c.id, kind }); if (kind === 'strike' && found && Date.now() >= charmUntil && Math.random() < cfg.escape * 0.35) rehide(); };
   const isLocationCase = c.id.startsWith('LOC-');
   const allowed = Boolean(isGuest || (user && (p.deduced || isLocationCase) && isUnlocked(cases, save, c)));
   const revealed = Boolean(e && now < e.revealedUntil);
@@ -158,6 +159,12 @@ function HuntReady({ c }: { c: GameCase }) {
   const [signal, setSignal] = useState(0);
   const [holding, setHolding] = useState(false);
   const [aimView, setAimView] = useState({ dy: 120, dp: 0 });
+  const [boostUntil, setBoostUntil] = useState(0);
+  const [charmUntil, setCharmUntil] = useState(0);
+  const [usedPower, setUsedPower] = useState<{ torch: boolean; charm: boolean }>({ torch: false, charm: false });
+  const boostRef = useRef(0); boostRef.current = boostUntil;
+  const charmRef = useRef(0); charmRef.current = charmUntil;
+  const pickPower = (k: 'torch' | 'charm') => { sound(880); setUsedPower(u => ({ ...u, [k]: true })); if (k === 'torch') setBoostUntil(Date.now() + 15000); else setCharmUntil(Date.now() + 20000); mascotCue('celebrate', 1500); };
   const rehide = () => { spotRef.current = hideSpot(aimRef.current.yaw, cfg.pitch); holdRef.current = null; setFound(false); setHolding(false); setSignal(0); };
   useEffect(() => {
     if (phase !== 'fight') return;
@@ -170,11 +177,11 @@ function HuntReady({ c }: { c: GameCase }) {
     const id = setInterval(() => {
       const spot = spotRef.current;
       if (cfg.drift && !found) spot.yaw += Math.sin(Date.now() / 2300) * cfg.drift * 0.1;
-      const sig = signalFor(aimRef.current, spot, cfg.cone * (revealedRef.current ? 1.5 : 1));
+      const sig = signalFor(aimRef.current, spot, cfg.cone * (revealedRef.current ? 1.5 : 1) * (Date.now() < boostRef.current ? 1.8 : 1));
       setSignal(sig);
       setAimView({ dy: angleDiff(aimRef.current.yaw, spot.yaw), dp: spot.pitch - aimRef.current.pitch });
       if (found) return;
-      if (sig > 0.75) { holdRef.current ??= Date.now(); setHolding(true); if (Date.now() - holdRef.current >= cfg.holdMs) { setFound(true); setHolding(false); mascotCue('scared', 1500); } }
+      if (sig > 0.75) { holdRef.current ??= Date.now(); setHolding(true); if (Date.now() - holdRef.current >= (Date.now() < charmRef.current ? 0 : cfg.holdMs)) { setFound(true); setHolding(false); mascotCue('scared', 1500); } }
       else { holdRef.current = null; setHolding(false); }
     }, 100);
     return () => { window.removeEventListener('deviceorientation', onOrient); clearInterval(id); };
@@ -225,7 +232,12 @@ function HuntReady({ c }: { c: GameCase }) {
     {camera && <div className="pointer-events-none absolute bottom-36 left-3 z-10 w-28 rounded-md bg-background/40 p-1.5 backdrop-blur"><p className="font-display text-[10px] uppercase tracking-widest text-ghost">EMF · {emf.toFixed(1)}</p><div className="mt-1 flex gap-0.5">{[0,1,2,3,4].map(i => <span key={i} className={`h-3 flex-1 rounded-sm ${emf > i ? (i >= 3 ? 'bg-primary' : 'bg-ghost') : 'bg-muted'} ${emf > i && i >= 3 ? 'animate-pulse' : ''}`} />)}</div><p className="mt-1 text-[10px] text-muted-foreground">{emfText}</p></div>}
     {phase === 'fight' && camera && prefs.whispers && !revealed && <p className="hunt-whisper pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 text-center font-display text-sm uppercase tracking-[0.4em] text-ghost/70">{whisper}</p>}
     <div className="scanlines pointer-events-none absolute inset-0" />
-    {(phase === 'fight' || (phase === 'won' && started)) && e && <><ClientOnly fallback={null}><Suspense fallback={null}><Ghost3D caseId={c.id} visibility={phase === 'won' ? 1 : ghostVisibility} style={{ transform: `translate(${ghostShift.x * 50}vw, ${ghostShift.y * 40}svh)`, transition: found ? 'transform .5s ease' : 'transform .12s linear' }} name={c.ghost.name} closeness={1 - e.ghostHp / c.ghost.hp} revealed={revealed} defeated={phase === 'won'} cue={effect ? { kind: effect.kind === 'damage' ? 'attack' : effect.kind === 'strike' ? 'hit' : effect.kind === 'dodge' ? 'disappear' : 'hit', sequence: effect.sequence } : null} /></Suspense></ClientOnly>{phase === 'fight' && <div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" />}</>}
+    {(phase === 'fight' || (phase === 'won' && started)) && e && <><ClientOnly fallback={null}><Suspense fallback={null}><Ghost3D caseId={c.id} visibility={phase === 'won' ? 1 : ghostVisibility} style={{ transform: `translate(${ghostShift.x * 50}vw, ${ghostShift.y * 40}svh)`, transition: found ? 'transform .5s ease' : 'transform .12s linear' }} name={c.ghost.name} closeness={1 - e.ghostHp / c.ghost.hp} revealed={revealed} defeated={phase === 'won'} cue={effect ? { kind: effect.kind === 'damage' ? 'attack' : effect.kind === 'strike' ? 'hit' : effect.kind === 'dodge' ? 'disappear' : 'hit', sequence: effect.sequence } : null} /></Suspense></ClientOnly>{phase === 'fight' && <div className="absolute right-2 top-1/3 z-20 flex flex-col gap-2">
+      {!usedPower.torch && !found && <ClientOnly fallback={null}><Suspense fallback={null}><PowerUp3D kind="torch" label="Mashaal: signal tez" onPick={() => pickPower('torch')} /></Suspense></ClientOnly>}
+      {!usedPower.charm && <ClientOnly fallback={null}><Suspense fallback={null}><PowerUp3D kind="charm" label="Tabeez: turant lock" onPick={() => pickPower('charm')} /></Suspense></ClientOnly>}
+      {now < boostUntil && <span className="rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-ghost">🔦 {Math.ceil((boostUntil - now) / 1000)}s</span>}
+      {now < charmUntil && <span className="rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-ghost">🧿 {Math.ceil((charmUntil - now) / 1000)}s</span>}
+    </div>}{phase === 'fight' && <div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" />}</>}
     {phase === 'fight' && e && <button type="button" aria-label={`Tap ghost to ${actionLabel.toLowerCase()}`} disabled={!found || busy || cooldown(e.strikeAt, 700) > 0} onPointerDown={ev => { const r = ev.currentTarget.getBoundingClientRect(); setTapMark({ x: ev.clientX - r.left, y: ev.clientY - r.top, sequence: Date.now() }); void command('strike'); }} className="ghost-tap-target absolute z-20 cursor-crosshair touch-manipulation rounded-full">{tapMark && <span key={tapMark.sequence} className="ghost-tap-mark" style={{ left: tapMark.x, top: tapMark.y }} />}</button>}
     <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
       <div className="mb-1 flex justify-end"><MusicControl /></div>
