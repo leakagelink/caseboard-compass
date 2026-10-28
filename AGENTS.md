@@ -27,3 +27,4 @@
 - Keep the cute mascot (GhostMascot) presentation-only on nav screens: it reacts to taps via a capture listener but never blocks or delays navigation or game actions.
 - Ghost search and difficulty modes (src/lib/ghost-search.ts) are presentation-only gates on striking; they never change server-validated damage or rewards.
 - Select bundled animated 3D ghosts by case ID in Ghost3D and normalize their framing; model swaps are presentation-only and cannot change boss rules, rewards or progression.
+- Hunt power-ups (torch, charm) are presentation-only search aids in PowerUp3D; they never change server damage or rewards.
