@@ -184,7 +184,7 @@ function HuntReady({ c }: { c: GameCase }) {
       setSignal(Math.max(sig, decoy));
       setAimView({ dy: angleDiff(aimRef.current.yaw, spot.yaw), dp: spot.pitch - aimRef.current.pitch });
       if (found) return;
-      if (sig > 0.75) { holdRef.current ??= Date.now(); setHolding(true); if (Date.now() - holdRef.current >= (Date.now() < charmRef.current ? 0 : cfg.holdMs)) { setFound(true); setHolding(false); mascotCue('scared', 1500); } }
+      if (sig > 0.75) { holdRef.current ??= Date.now(); setHolding(true); if (Date.now() - holdRef.current >= (Date.now() < charmRef.current ? 0 : cfg.holdMs)) { setFound(true); setHolding(false); void actRef.current({ caseId: c.id, kind: 'found' }); mascotCue('scared', 1500); } }
       else { holdRef.current = null; setHolding(false); }
     }, 100);
     return () => { window.removeEventListener('deviceorientation', onOrient); clearInterval(id); };

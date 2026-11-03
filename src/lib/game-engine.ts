@@ -4,7 +4,7 @@ import { completeCase, emptyCase, isUnlocked, type Save, type Verdict } from './
 export type Encounter = { hp: number; ghostHp: number; phase: 'fight' | 'paused' | 'won' | 'lost'; lastAttack: number; scanAt: number; strikeAt: number; dodgeAt: number; revealedUntil: number; dodgeUntil: number; healed: boolean; log: string; pausedAt?: number; pauseCount?: number; powerMul?: number; energyUsed?: boolean };
 export type RequestReceipt = { requestId: string; fingerprint: string; revision: number; message?: string };
 export type CloudSave = Save & { encounters?: Record<string, Encounter>; locationCases?: GameCase[]; selectedArea?: string; receipts?: RequestReceipt[]; nativeRate?: { windowAt: number; count: number } };
-export type GameAction = { caseId: string; kind: 'inspect' | 'judge' | 'accuse' | 'hint' | 'start' | 'tick' | 'scan' | 'strike' | 'dodge' | 'pause' | 'resume' | 'energy'; clueId?: string | undefined; verdict?: Verdict | undefined; suspectId?: string | undefined; difficulty?: 'easy' | 'hard' | 'veryHard' | undefined };
+export type GameAction = { caseId: string; kind: 'inspect' | 'judge' | 'accuse' | 'hint' | 'start' | 'tick' | 'scan' | 'strike' | 'dodge' | 'pause' | 'resume' | 'energy' | 'found'; clueId?: string | undefined; verdict?: Verdict | undefined; suspectId?: string | undefined; difficulty?: 'easy' | 'hard' | 'veryHard' | undefined };
 export function applyAction(state: CloudSave, cases: GameCase[], action: GameAction, now: number): { state: CloudSave; message?: string } {
   const c = cases.find(x => x.id === action.caseId);
   if (!c || !isUnlocked(cases, state, c)) throw new Error('This case is locked or unpublished.');
@@ -59,6 +59,8 @@ export function applyAction(state: CloudSave, cases: GameCase[], action: GameAct
     }
     if (e.phase !== 'fight') return { state: s };
     if (action.kind === 'resume') return { state: s };
+    // Finding the ghost starts its attack clock: search time never lands as a burst of hits (at most one attack pending).
+    if (action.kind === 'found') e.lastAttack = Math.max(e.lastAttack, now - c.ghost.attackEvery);
     const ticks = Math.floor((now - e.lastAttack) / c.ghost.attackEvery);
     const power = Math.round(c.ghost.power * (e.powerMul ?? 1));
     for (let i = 0; i < ticks && e.hp > 0; i++) {
