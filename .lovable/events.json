@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.ghost_defeated": {
+      "event_schema_version": 1,
+      "description": "A player's strike ended the encounter with the ghost defeated and the case solved.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "difficulty",
+          "guest"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "guest": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "project.hunt_started": {
+      "event_schema_version": 1,
+      "description": "A player began a ghost encounter, from the live camera or practice mode.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "difficulty",
+          "guest"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "guest": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "project.story_shown": {
+      "event_schema_version": 1,
+      "description": "A player started the story narration for a case they solved.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
