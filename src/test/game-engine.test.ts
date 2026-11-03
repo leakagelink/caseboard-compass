@@ -86,4 +86,10 @@ describe('location cases', () => {
   });
 });
 
-import { reduce as __r } from '@/lib/game-engine';
+describe('ghost found after a long search', () => {
+  it('a 20 second search costs at most one ghost attack when the ghost is found', () => {
+    let state = applyAction(deduced(), CASES, { caseId: c.id, kind: 'start' }, start).state;
+    state = applyAction(state, CASES, { caseId: c.id, kind: 'found' }, start + 20000).state;
+    expect(state.encounters?.[c.id]?.hp).toBe(100 - c.ghost.power);
+  });
+});
