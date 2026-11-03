@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Volume2, VolumeX, Radar, Shield, Zap, Pause, Play, Camera, CameraOff, FolderSearch, Eye, Flashlight, Settings2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { mascotCue } from '@/components/GhostMascot';
-import { MusicControl, useGameAudio } from '@/components/GameAudio';
+import { useGameAudio } from '@/components/GameAudio';
 import cityScene from '@/assets/case-city.jpg';
-import { BATTERY_DRAIN, HUNT_SECONDS, decoySignal, heartbeatGap, isRage, torchRadius, whisperPan } from '@/lib/hunt-suspense';
+import { BATTERY_DRAIN, HUNT_SECONDS, decoySignal, heartbeatGap, isRage, searchBucket, torchRadius, whisperPan } from '@/lib/hunt-suspense';
 import ghostImg from '@/assets/ghost.png';
 import { DIFFICULTY, angleDiff, hideSpot, signalFor, visibilityFor, type Difficulty } from '@/lib/ghost-search';
 
@@ -121,12 +121,17 @@ function HuntReady({ c }: { c: GameCase }) {
     previousHp.current = e?.hp ?? 100;
   }, [e?.hp, phase]);
   useEffect(() => { if (!prefs.shake || effect?.kind !== 'damage') return; setShaking(true); const t = setTimeout(() => setShaking(false), 420); return () => clearTimeout(t); }, [effect, prefs.shake]);
-  const { setIntensity } = useGameAudio();
+  const { setIntensity, playing, toggle } = useGameAudio();
+  const foundCounted = useRef(false);
+  const huntStart = useRef(0);
+  const musicWasOn = useRef(false);
+  // One sound control for the whole encounter: hunt effects and background music together.
+  const toggleSound = () => { const next = !muted; setMuted(next); if (next) { musicWasOn.current = playing; if (playing) toggle(); } else if (musicWasOn.current && !playing) { toggle(); musicWasOn.current = false; } };
   const sound = (frequency: number) => {
     if (muted) return;
     try { audioRef.current ??= new AudioContext(); const ctx = audioRef.current; void ctx.resume(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.frequency.value = frequency; gain.gain.setValueAtTime(0.045, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.18); } catch { /* Sound is optional; gameplay remains available. */ }
   };
-  const begin = async () => { sound(180); const result = await act({ caseId: c.id, kind: 'start', difficulty }); if (result && activeRef.current) { orientBase.current = null; aimRef.current = { yaw: 0, pitch: 0 }; rehide(); setUsedPower({ torch: false, charm: false, energy: false }); setBoostUntil(0); setCharmUntil(0); setBattery(100); setEscaped(false); { const t = HUNT_SECONDS[difficulty]; setDeadline(t ? Date.now() + t * 1000 : 0); } decoyRef.current = hideSpot(0, cfg.pitch); try { const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }; void D.requestPermission?.(); } catch { /* drag still works */ } setNow(Date.now()); setStarted(true); } if (result && activeRef.current) window.__lovableEvents?.track?.("project.hunt_started", { case_id: c.id, difficulty, guest: isGuest }); return Boolean(result); };
+  const begin = async () => { sound(180); const result = await act({ caseId: c.id, kind: 'start', difficulty }); if (result && activeRef.current) { orientBase.current = null; aimRef.current = { yaw: 0, pitch: 0 }; rehide(); setUsedPower({ torch: false, charm: false, energy: false }); setBoostUntil(0); setCharmUntil(0); setBattery(100); setEscaped(false); { const t = HUNT_SECONDS[difficulty]; setDeadline(t ? Date.now() + t * 1000 : 0); } decoyRef.current = hideSpot(0, cfg.pitch); try { const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }; void D.requestPermission?.(); } catch { /* drag still works */ } huntStart.current = Date.now(); foundCounted.current = false; setNow(Date.now()); setStarted(true); } if (result && activeRef.current) window.__lovableEvents?.track?.("project.hunt_started", { case_id: c.id, difficulty, guest: isGuest }); return Boolean(result); };
   const pause = async () => { if (await act({ caseId: c.id, kind: 'pause' })) stopCamera(); };
   const resume = async () => { if (await act({ caseId: c.id, kind: 'resume' })) { setNow(Date.now()); setStarted(true); } };
   const startAR = async () => {
@@ -184,7 +189,7 @@ function HuntReady({ c }: { c: GameCase }) {
       setSignal(Math.max(sig, decoy));
       setAimView({ dy: angleDiff(aimRef.current.yaw, spot.yaw), dp: spot.pitch - aimRef.current.pitch });
       if (found) return;
-      if (sig > 0.75) { holdRef.current ??= Date.now(); setHolding(true); if (Date.now() - holdRef.current >= (Date.now() < charmRef.current ? 0 : cfg.holdMs)) { setFound(true); setHolding(false); void actRef.current({ caseId: c.id, kind: 'found' }); mascotCue('scared', 1500); } }
+      if (sig > 0.75) { holdRef.current ??= Date.now(); setHolding(true); if (Date.now() - holdRef.current >= (Date.now() < charmRef.current ? 0 : cfg.holdMs)) { setFound(true); setHolding(false); void actRef.current({ caseId: c.id, kind: 'found' }); mascotCue('scared', 1500); if (!foundCounted.current) { foundCounted.current = true; window.__lovableEvents?.track?.("project.ghost_found", { case_id: c.id, difficulty, guest: isGuest, search_time: searchBucket(Date.now() - huntStart.current) }); } } }
       else { holdRef.current = null; setHolding(false); }
     }, 100);
     return () => { window.removeEventListener('deviceorientation', onOrient); clearInterval(id); };
@@ -313,8 +318,7 @@ function HuntReady({ c }: { c: GameCase }) {
     </div>}{phase === 'fight' && <div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ghost/60" />}</>}
     {phase === 'fight' && e && <button type="button" aria-label={`Tap ghost to ${actionLabel.toLowerCase()}`} disabled={!found || busy || cooldown(e.strikeAt, 700) > 0} onPointerDown={ev => { const r = ev.currentTarget.getBoundingClientRect(); setTapMark({ x: ev.clientX - r.left, y: ev.clientY - r.top, sequence: Date.now() }); void command('strike'); }} className="ghost-tap-target absolute z-20 cursor-crosshair touch-manipulation rounded-full">{tapMark && <span key={tapMark.sequence} className="ghost-tap-mark" style={{ left: tapMark.x, top: tapMark.y }} />}</button>}
     <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col px-4 py-4">
-      <div className="mb-1 flex justify-end"><MusicControl /></div>
-      <div className="flex items-center justify-between gap-2 text-xs"><Link to="/case/$caseId" params={{ caseId }} onClick={stopCamera} className="text-muted-foreground">← Exit</Link><span className="font-display text-ghost">SCANNER · {camera ? 'CAMERA OVERLAY' : 'PRACTICE'}</span><Button variant="ghost" size="icon" title={muted ? 'Enable sound' : 'Mute sound'} aria-label={muted ? 'Enable sound' : 'Mute sound'} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button></div>
+      <div className="flex items-center justify-between gap-2 text-xs"><Link to="/case/$caseId" params={{ caseId }} onClick={stopCamera} className="text-muted-foreground">← Exit</Link><span className="font-display text-ghost">SCANNER · {camera ? 'CAMERA OVERLAY' : 'PRACTICE'}</span><Button variant="ghost" size="icon" title={muted ? 'Enable all sound' : 'Mute all sound'} aria-label={muted ? 'Enable all sound' : 'Mute all sound'} aria-pressed={muted} onClick={toggleSound}>{muted ? <VolumeX /> : <Volume2 />}</Button></div>
       {(error || guestError) && <div role="alert" className="mt-3 bg-background/90 p-3 text-sm text-primary"><p>{error ?? guestError}</p>{error && <Button variant="outline" size="sm" onClick={retry}>Retry connection</Button>}</div>}
       {phase === 'fight' && e && <div className="mt-2 flex items-center gap-2 rounded-full bg-background/45 px-3 py-1.5 backdrop-blur-sm">
         <div className="min-w-0 flex-1"><div className="flex justify-between gap-1 text-[10px] leading-tight"><span className="truncate text-primary">{c.ghost.name}</span><span className="tabular-nums">{e.ghostHp}</span></div><Bar value={e.ghostHp} max={c.ghost.hp} tone="primary" /></div>
