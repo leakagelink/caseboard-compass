@@ -12,8 +12,8 @@ export function Shell({ children, nav = true }: { children: ReactNode; nav?: boo
   useEffect(() => { if (busy) mascotCue('think', 20000, true); else mascotRest('think'); }, [busy]);
   return (
     <div className="game-shell min-h-screen">
-      <main className={`screen-enter mx-auto px-5 pt-6 ${nav ? "pb-28" : "pb-10"}`}>
-        <div className="mb-6 flex items-center justify-between border-b border-border pb-3"><Link to="/" className="flex items-center gap-3 text-xs uppercase tracking-widest"><Fingerprint className="h-7 w-7 text-ghost" /><span>CASE ZERO<span className="mt-1 block text-[9px] text-muted-foreground">Paranormal investigation unit</span></span></Link><MusicControl /></div>
+      <main className={`screen-enter mx-auto w-full max-w-5xl px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-6 ${nav ? "pb-[calc(7rem+env(safe-area-inset-bottom))]" : "pb-10"}`}>
+        <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border pb-3"><Link to="/" className="flex min-w-0 items-center gap-3 text-xs uppercase tracking-widest"><Fingerprint className="h-7 w-7 shrink-0 text-ghost" /><span className="min-w-0 truncate">CASE ZERO<span className="mt-1 block truncate text-[9px] text-muted-foreground">Paranormal investigation unit</span></span></Link><MusicControl /></div>
         {loading && <p role="status" className="mb-4 text-xs text-ghost">Loading your detective file…</p>}
         {!loading && !user && <div className="mb-5 flex items-center justify-between border-b border-border pb-3"><span className="text-xs text-muted-foreground">Visitor</span><Button asChild size="sm" variant="outline"><Link to="/auth">Sign in to investigate</Link></Button></div>}
         {busy && <p role="status" className="mb-3 text-xs text-ghost">Saving…</p>}

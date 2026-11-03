@@ -51,7 +51,7 @@ function CaseMap() {
         <div className="absolute left-5 top-5 flex items-center gap-2 text-[10px] uppercase tracking-widest text-ghost"><Radar className="h-4 w-4" />Fictional case sector</div>
         <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8">
           <p className="mb-2 text-[10px] uppercase tracking-widest text-signal">{current ? 'Active investigation' : 'Sector cleared'}</p>
-          <h2 className="font-display max-w-lg text-3xl sm:text-4xl">{current?.title ?? 'No unfinished cases'}</h2>
+          <h2 className="font-display max-w-lg break-words text-2xl sm:text-4xl">{current?.title ?? 'No unfinished cases'}</h2>
           <p className="mt-2 text-xs text-muted-foreground">{current ? `${current.difficulty} · ${current.rewardXp} XP · ${current.clues.length} clues` : 'Every secret in this sector has been uncovered.'}</p>
           {current && <div className="mt-5 flex flex-wrap gap-2"><Button asChild className="h-11"><Link to="/case/$caseId/hunt" params={{ caseId: current.slug }}><Camera />Open live camera<ArrowUpRight /></Link></Button><Button asChild variant="outline" className="h-11"><Link to="/case/$caseId" params={{ caseId: current.slug }}><Crosshair />{save.cases[current.id]?.inspected.length ? 'Continue Investigation' : 'Start New Case'}</Link></Button></div>}
         </div>

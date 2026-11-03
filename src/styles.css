@@ -295,3 +295,7 @@
 .ghost-mascot { position: fixed; z-index: 45; right: 20px; bottom: 44px; width: 96px; height: 150px; mix-blend-mode: screen; transition: left .9s cubic-bezier(.5,0,.3,1); }
 .ghost-mascot video { width: 100%; height: 100%; object-fit: contain; }
 @media (prefers-reduced-motion: reduce) { .ghost-mascot { transition: none; } }
+
+/* Responsive: smaller mascot on narrow phones, nav respects the home indicator. */
+@media (max-width: 400px) { .ghost-mascot { width: 72px; height: 112px; right: 8px; bottom: calc(52px + env(safe-area-inset-bottom)); } }
+nav.fixed.bottom-0 { padding-bottom: env(safe-area-inset-bottom); }
