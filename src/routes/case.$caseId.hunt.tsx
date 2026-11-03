@@ -124,7 +124,7 @@ function HuntReady({ c }: { c: GameCase }) {
     if (muted) return;
     try { audioRef.current ??= new AudioContext(); const ctx = audioRef.current; void ctx.resume(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.frequency.value = frequency; gain.gain.setValueAtTime(0.045, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.18); } catch { /* Sound is optional; gameplay remains available. */ }
   };
-  const begin = async () => { sound(180); const result = await act({ caseId: c.id, kind: 'start', difficulty }); if (result && activeRef.current) { orientBase.current = null; aimRef.current = { yaw: 0, pitch: 0 }; rehide(); setUsedPower({ torch: false, charm: false }); setBoostUntil(0); setCharmUntil(0); try { const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }; void D.requestPermission?.(); } catch { /* drag still works */ } setNow(Date.now()); setStarted(true); } return Boolean(result); };
+  const begin = async () => { sound(180); const result = await act({ caseId: c.id, kind: 'start', difficulty }); if (result && activeRef.current) { orientBase.current = null; aimRef.current = { yaw: 0, pitch: 0 }; rehide(); setUsedPower({ torch: false, charm: false, energy: false }); setBoostUntil(0); setCharmUntil(0); try { const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }; void D.requestPermission?.(); } catch { /* drag still works */ } setNow(Date.now()); setStarted(true); } return Boolean(result); };
   const pause = async () => { if (await act({ caseId: c.id, kind: 'pause' })) stopCamera(); };
   const resume = async () => { if (await act({ caseId: c.id, kind: 'resume' })) { setNow(Date.now()); setStarted(true); } };
   const startAR = async () => {
@@ -161,7 +161,7 @@ function HuntReady({ c }: { c: GameCase }) {
   const [aimView, setAimView] = useState({ dy: 120, dp: 0 });
   const [boostUntil, setBoostUntil] = useState(0);
   const [charmUntil, setCharmUntil] = useState(0);
-  const [usedPower, setUsedPower] = useState<{ torch: boolean; charm: boolean }>({ torch: false, charm: false });
+  const [usedPower, setUsedPower] = useState<{ torch: boolean; charm: boolean; energy: boolean }>({ torch: false, charm: false, energy: false });
   const boostRef = useRef(0); boostRef.current = boostUntil;
   const charmRef = useRef(0); charmRef.current = charmUntil;
   const pickPower = (k: 'torch' | 'charm') => { sound(880); setUsedPower(u => ({ ...u, [k]: true })); if (k === 'torch') setBoostUntil(Date.now() + 15000); else setCharmUntil(Date.now() + 20000); mascotCue('celebrate', 1500); };
@@ -234,6 +234,7 @@ function HuntReady({ c }: { c: GameCase }) {
     <div className="scanlines pointer-events-none absolute inset-0" />
     {(phase === 'fight' || (phase === 'won' && started)) && e && <><ClientOnly fallback={null}><Suspense fallback={null}><Ghost3D caseId={c.id} visibility={phase === 'won' ? 1 : ghostVisibility} style={{ transform: `translate(${ghostShift.x * 50}vw, ${ghostShift.y * 40}svh)`, transition: found ? 'transform .5s ease' : 'transform .12s linear' }} name={c.ghost.name} closeness={1 - e.ghostHp / c.ghost.hp} revealed={revealed} defeated={phase === 'won'} cue={effect ? { kind: effect.kind === 'damage' ? 'attack' : effect.kind === 'strike' ? 'hit' : effect.kind === 'dodge' ? 'disappear' : 'hit', sequence: effect.sequence } : null} /></Suspense></ClientOnly>{phase === 'fight' && <div className="absolute right-2 top-1/3 z-20 flex flex-col gap-2">
       {!usedPower.torch && !found && <ClientOnly fallback={null}><Suspense fallback={null}><PowerUp3D kind="torch" label="Mashaal: signal tez" onPick={() => pickPower('torch')} /></Suspense></ClientOnly>}
+      {!usedPower.energy && found && <ClientOnly fallback={null}><Suspense fallback={null}><PowerUp3D kind="energy" label="Energy: +20 health" onPick={() => { sound(990); setUsedPower(u => ({ ...u, energy: true })); mascotCue('celebrate', 1500); void act({ caseId: c.id, kind: 'energy' }); }} /></Suspense></ClientOnly>}
       {!usedPower.charm && <ClientOnly fallback={null}><Suspense fallback={null}><PowerUp3D kind="charm" label="Tabeez: turant lock" onPick={() => pickPower('charm')} /></Suspense></ClientOnly>}
       {now < boostUntil && <span className="rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-ghost">🔦 {Math.ceil((boostUntil - now) / 1000)}s</span>}
       {now < charmUntil && <span className="rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-ghost">🧿 {Math.ceil((charmUntil - now) / 1000)}s</span>}

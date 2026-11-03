@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import torchAsset from '@/assets/powerup-torch.glb.asset.json';
 import charmAsset from '@/assets/powerup-charm.glb.asset.json';
 
-export type PowerUpKind = 'torch' | 'charm';
-export const POWERUP_MODELS: Record<PowerUpKind, string> = { torch: torchAsset.url, charm: charmAsset.url };
+export type PowerUpKind = 'torch' | 'charm' | 'energy';
+export const POWERUP_MODELS: Partial<Record<PowerUpKind, string>> = { torch: torchAsset.url, charm: charmAsset.url };
 
 function Item({ kind }: { kind: PowerUpKind }) {
-  const { scene } = useGLTF(POWERUP_MODELS[kind], true, true, l => { l.setMeshoptDecoder(MeshoptDecoder); });
+  const { scene } = useGLTF(POWERUP_MODELS[kind] ?? '', true, true, l => { l.setMeshoptDecoder(MeshoptDecoder); });
   const ref = useRef<THREE.Group>(null);
   const box = new THREE.Box3().setFromObject(scene);
   const size = box.getSize(new THREE.Vector3());
@@ -24,13 +24,13 @@ function Item({ kind }: { kind: PowerUpKind }) {
 export function PowerUp3D({ kind, label, onPick }: { kind: PowerUpKind; label: string; onPick: () => void }) {
   return <button type="button" onClick={onPick} aria-label={label} className="flex flex-col items-center rounded-full">
     <div className="h-20 w-20 drop-shadow-[0_0_12px_hsl(var(--ghost))]">
-      <Suspense fallback={<span className="text-3xl">{kind === 'torch' ? '🔦' : '🧿'}</span>}>
+      {!POWERUP_MODELS[kind] ? <span className="flex h-full items-center justify-center text-4xl animate-bounce">🧪</span> : <Suspense fallback={<span className="text-3xl">{kind === 'torch' ? '🔦' : '🧿'}</span>}>
         <Canvas gl={{ alpha: true }} dpr={[1, 2]} camera={{ position: [0, 0, 3], fov: 40 }}>
           <ambientLight intensity={1.6} />
           <directionalLight position={[2, 3, 4]} intensity={2.4} />
           <Item kind={kind} />
         </Canvas>
-      </Suspense>
+      </Suspense>}
     </div>
     <span className="mt-1 rounded-full bg-background/70 px-2 py-0.5 text-[10px] font-semibold text-foreground">{label}</span>
   </button>;

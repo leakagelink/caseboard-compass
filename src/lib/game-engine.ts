@@ -1,10 +1,10 @@
 import type { GameCase } from '@/data/cases';
 import { completeCase, emptyCase, isUnlocked, type Save, type Verdict } from './game';
 
-export type Encounter = { hp: number; ghostHp: number; phase: 'fight' | 'paused' | 'won' | 'lost'; lastAttack: number; scanAt: number; strikeAt: number; dodgeAt: number; revealedUntil: number; dodgeUntil: number; healed: boolean; log: string; pausedAt?: number; pauseCount?: number; powerMul?: number };
+export type Encounter = { hp: number; ghostHp: number; phase: 'fight' | 'paused' | 'won' | 'lost'; lastAttack: number; scanAt: number; strikeAt: number; dodgeAt: number; revealedUntil: number; dodgeUntil: number; healed: boolean; log: string; pausedAt?: number; pauseCount?: number; powerMul?: number; energyUsed?: boolean };
 export type RequestReceipt = { requestId: string; fingerprint: string; revision: number; message?: string };
 export type CloudSave = Save & { encounters?: Record<string, Encounter>; locationCases?: GameCase[]; selectedArea?: string; receipts?: RequestReceipt[]; nativeRate?: { windowAt: number; count: number } };
-export type GameAction = { caseId: string; kind: 'inspect' | 'judge' | 'accuse' | 'hint' | 'start' | 'tick' | 'scan' | 'strike' | 'dodge' | 'pause' | 'resume'; clueId?: string | undefined; verdict?: Verdict | undefined; suspectId?: string | undefined; difficulty?: 'easy' | 'hard' | 'veryHard' | undefined };
+export type GameAction = { caseId: string; kind: 'inspect' | 'judge' | 'accuse' | 'hint' | 'start' | 'tick' | 'scan' | 'strike' | 'dodge' | 'pause' | 'resume' | 'energy'; clueId?: string | undefined; verdict?: Verdict | undefined; suspectId?: string | undefined; difficulty?: 'easy' | 'hard' | 'veryHard' | undefined };
 export function applyAction(state: CloudSave, cases: GameCase[], action: GameAction, now: number): { state: CloudSave; message?: string } {
   const c = cases.find(x => x.id === action.caseId);
   if (!c || !isUnlocked(cases, state, c)) throw new Error('This case is locked or unpublished.');
@@ -72,6 +72,8 @@ export function applyAction(state: CloudSave, cases: GameCase[], action: GameAct
       e.pauseCount = (e.pauseCount ?? 0) + 1; e.pausedAt = now; e.phase = 'paused'; e.log = 'Encounter paused.';
       return { state: s };
     }
+    // Energy pack: one per encounter, restores 20 health, never above 100.
+    if (action.kind === 'energy') { if (!e.energyUsed) { e.energyUsed = true; e.hp = Math.min(100, e.hp + 20); e.log = 'Energy pack! +20 health'; } return { state: s }; }
     if (action.kind === 'scan' && now - e.scanAt >= 5000) { e.scanAt = now; e.revealedUntil = now + 3000; e.log = 'Entity revealed! Strike now.'; }
     if (action.kind === 'dodge' && now - e.dodgeAt >= 4000) { e.dodgeAt = now; e.dodgeUntil = now + 1200; e.log = 'Evading…'; }
     if (action.kind === 'strike' && now - e.strikeAt >= 700) {
