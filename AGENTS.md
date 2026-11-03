@@ -28,3 +28,4 @@
 - Ghost search and difficulty modes (src/lib/ghost-search.ts) are presentation-only gates on striking; they never change server-validated damage or rewards.
 - Select bundled animated 3D ghosts by case ID in Ghost3D and normalize their framing; model swaps are presentation-only and cannot change boss rules, rewards or progression.
 - Torch and charm power-ups are presentation-only search aids; the Energy pack heals only through the server-validated energy action (once per encounter, capped health).
+- Hunt suspense rules (timer, battery, heartbeat, decoys, rage) live in src/lib/hunt-suspense.ts and are presentation-only; a timeout returns to the briefing and never changes saved progress or rewards.
