@@ -299,3 +299,14 @@
 /* Responsive: smaller mascot on narrow phones, nav respects the home indicator. */
 @media (max-width: 400px) { .ghost-mascot { width: 72px; height: 112px; right: 8px; bottom: calc(52px + env(safe-area-inset-bottom)); } }
 nav.fixed.bottom-0 { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Hunt suspense layer — presentation only. */
+.hunt-darkness { background: radial-gradient(circle at 50% 50%, transparent 0, transparent calc(var(--torch-r) * 1vmin), color-mix(in oklch, var(--background) 88%, transparent) calc(var(--torch-r) * 1vmin + 14vmin), color-mix(in oklch, var(--background) 97%, transparent) 100%); }
+.hunt-rage { background: radial-gradient(circle, transparent 45%, color-mix(in oklch, var(--primary) 35%, transparent)); animation: hunt-rage-pulse 1.1s ease-in-out infinite; mix-blend-mode: screen; }
+@keyframes hunt-rage-pulse { 50% { opacity: .45; } }
+.hunt-scare { top: 22%; height: 55svh; width: auto; opacity: 0; animation: hunt-scare-pop .65s ease-out forwards; filter: drop-shadow(0 0 18px var(--ghost)); }
+.hunt-scare-left { left: -8%; } .hunt-scare-right { right: -8%; transform: scaleX(-1); }
+@keyframes hunt-scare-pop { 0% { opacity: 0; } 12% { opacity: .95; } 55% { opacity: .9; } 100% { opacity: 0; } }
+.hunt-fragment { animation: hunt-frag 6s ease-in-out both; }
+@keyframes hunt-frag { 0%,100% { opacity: 0; } 15%,85% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hunt-scare, .hunt-rage, .hunt-fragment { animation: none; } .hunt-scare { opacity: .8; } }

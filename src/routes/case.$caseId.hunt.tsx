@@ -11,6 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { mascotCue } from '@/components/GhostMascot';
 import { MusicControl, useGameAudio } from '@/components/GameAudio';
 import cityScene from '@/assets/case-city.jpg';
+import { BATTERY_DRAIN, HUNT_SECONDS, decoySignal, heartbeatGap, isRage, torchRadius, whisperPan } from '@/lib/hunt-suspense';
+import ghostImg from '@/assets/ghost.png';
 import { DIFFICULTY, angleDiff, hideSpot, signalFor, visibilityFor, type Difficulty } from '@/lib/ghost-search';
 
 // 3D ghost model loads only in the browser, after hydration.
@@ -124,7 +126,7 @@ function HuntReady({ c }: { c: GameCase }) {
     if (muted) return;
     try { audioRef.current ??= new AudioContext(); const ctx = audioRef.current; void ctx.resume(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.frequency.value = frequency; gain.gain.setValueAtTime(0.045, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.18); } catch { /* Sound is optional; gameplay remains available. */ }
   };
-  const begin = async () => { sound(180); const result = await act({ caseId: c.id, kind: 'start', difficulty }); if (result && activeRef.current) { orientBase.current = null; aimRef.current = { yaw: 0, pitch: 0 }; rehide(); setUsedPower({ torch: false, charm: false, energy: false }); setBoostUntil(0); setCharmUntil(0); try { const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }; void D.requestPermission?.(); } catch { /* drag still works */ } setNow(Date.now()); setStarted(true); } return Boolean(result); };
+  const begin = async () => { sound(180); const result = await act({ caseId: c.id, kind: 'start', difficulty }); if (result && activeRef.current) { orientBase.current = null; aimRef.current = { yaw: 0, pitch: 0 }; rehide(); setUsedPower({ torch: false, charm: false, energy: false }); setBoostUntil(0); setCharmUntil(0); setBattery(100); setEscaped(false); { const t = HUNT_SECONDS[difficulty]; setDeadline(t ? Date.now() + t * 1000 : 0); } decoyRef.current = hideSpot(0, cfg.pitch); try { const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }; void D.requestPermission?.(); } catch { /* drag still works */ } setNow(Date.now()); setStarted(true); } return Boolean(result); };
   const pause = async () => { if (await act({ caseId: c.id, kind: 'pause' })) stopCamera(); };
   const resume = async () => { if (await act({ caseId: c.id, kind: 'resume' })) { setNow(Date.now()); setStarted(true); } };
   const startAR = async () => {
@@ -139,7 +141,7 @@ function HuntReady({ c }: { c: GameCase }) {
       if (activeRef.current) setCamError(err instanceof DOMException && err.name === 'NotAllowedError' ? 'Camera permission was denied. Use practice mode or allow the camera and retry.' : 'Camera is unavailable. You can still play in practice mode.');
     } finally { if (activeRef.current) setRequesting(false); }
   };
-  const command = async (kind: 'scan' | 'strike' | 'dodge') => { sound(kind === 'scan' ? 650 : kind === 'strike' ? 110 : 320); setEffect(prev => ({ kind, sequence: (prev?.sequence ?? 0) + 1 })); await act({ caseId: c.id, kind }); if (kind === 'strike' && found && Date.now() >= charmUntil && Math.random() < cfg.escape * 0.35) rehide(); };
+  const command = async (kind: 'scan' | 'strike' | 'dodge') => { sound(kind === 'scan' ? 650 : kind === 'strike' ? 110 : 320); setEffect(prev => ({ kind, sequence: (prev?.sequence ?? 0) + 1 })); await act({ caseId: c.id, kind }); if (kind === 'strike' && found && Date.now() >= charmUntil && Math.random() < cfg.escape * 0.35 * (e && isRage(e.ghostHp, c.ghost.hp) ? 2 : 1)) rehide(); };
   const isLocationCase = c.id.startsWith('LOC-');
   const allowed = Boolean(isGuest || (user && (p.deduced || isLocationCase) && isUnlocked(cases, save, c)));
   const revealed = Boolean(e && now < e.revealedUntil);
@@ -164,7 +166,7 @@ function HuntReady({ c }: { c: GameCase }) {
   const [usedPower, setUsedPower] = useState<{ torch: boolean; charm: boolean; energy: boolean }>({ torch: false, charm: false, energy: false });
   const boostRef = useRef(0); boostRef.current = boostUntil;
   const charmRef = useRef(0); charmRef.current = charmUntil;
-  const pickPower = (k: 'torch' | 'charm') => { sound(880); setUsedPower(u => ({ ...u, [k]: true })); if (k === 'torch') setBoostUntil(Date.now() + 15000); else setCharmUntil(Date.now() + 20000); mascotCue('celebrate', 1500); };
+  const pickPower = (k: 'torch' | 'charm') => { sound(880); setUsedPower(u => ({ ...u, [k]: true })); if (k === 'torch') { setBoostUntil(Date.now() + 15000); setBattery(100); } else setCharmUntil(Date.now() + 20000); mascotCue('celebrate', 1500); };
   const rehide = () => { spotRef.current = hideSpot(aimRef.current.yaw, cfg.pitch); holdRef.current = null; setFound(false); setHolding(false); setSignal(0); };
   useEffect(() => {
     if (phase !== 'fight') return;
@@ -178,7 +180,8 @@ function HuntReady({ c }: { c: GameCase }) {
       const spot = spotRef.current;
       if (cfg.drift && !found) spot.yaw += Math.sin(Date.now() / 2300) * cfg.drift * 0.1;
       const sig = signalFor(aimRef.current, spot, cfg.cone * (revealedRef.current ? 1.5 : 1) * (Date.now() < boostRef.current ? 1.8 : 1));
-      setSignal(sig);
+      const decoy = difficulty === 'veryHard' && !found ? decoySignal(signalFor(aimRef.current, decoyRef.current, cfg.cone)) : 0;
+      setSignal(Math.max(sig, decoy));
       setAimView({ dy: angleDiff(aimRef.current.yaw, spot.yaw), dp: spot.pitch - aimRef.current.pitch });
       if (found) return;
       if (sig > 0.75) { holdRef.current ??= Date.now(); setHolding(true); if (Date.now() - holdRef.current >= (Date.now() < charmRef.current ? 0 : cfg.holdMs)) { setFound(true); setHolding(false); mascotCue('scared', 1500); } }
@@ -200,6 +203,70 @@ function HuntReady({ c }: { c: GameCase }) {
     }
   }, [phase, e?.ghostHp, revealed, c.ghost.hp, setIntensity]);
   useEffect(() => () => setIntensity(0), [setIntensity]);
+  // ---- Suspense layer (presentation only): heartbeat, jump scares, torch battery, panned whispers, time limit, decoys, rage, story fragments. ----
+  const [battery, setBattery] = useState(100);
+  const [deadline, setDeadline] = useState(0);
+  const [escaped, setEscaped] = useState(false);
+  const [scare, setScare] = useState<{ side: 'left' | 'right'; seq: number } | null>(null);
+  const [whisperSide, setWhisperSide] = useState<{ text: string; side: number; seq: number } | null>(null);
+  const decoyRef = useRef(hideSpot(0, 20));
+  const signalRef = useRef(0); signalRef.current = signal;
+  const aimViewRef = useRef(aimView); aimViewRef.current = aimView;
+  const searching = phase === 'fight' && !found;
+  const buzz = (pattern: number | number[]) => { if (prefs.shake) try { navigator.vibrate?.(pattern); } catch { /* optional */ } };
+  const tone = (freq: number, dur: number, vol: number, pan = 0, type: OscillatorType = 'sine', endFreq?: number) => {
+    if (muted) return;
+    try { audioRef.current ??= new AudioContext(); const ctx = audioRef.current; void ctx.resume(); const t = ctx.currentTime; const osc = ctx.createOscillator(); osc.type = type; osc.frequency.setValueAtTime(freq, t); if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur); const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); const panner = ctx.createStereoPanner(); panner.pan.value = pan; osc.connect(g); g.connect(panner); panner.connect(ctx.destination); osc.start(t); osc.stop(t + dur + 0.05); } catch { /* optional */ }
+  };
+  const toneRef = useRef(tone); toneRef.current = tone;
+  const buzzRef = useRef(buzz); buzzRef.current = buzz;
+  // 2. Heartbeat: faster and louder as the signal rises.
+  useEffect(() => {
+    if (!searching) return;
+    let id = 0;
+    const beat = () => { const s = signalRef.current; toneRef.current(55, 0.12, 0.05 + s * 0.12); window.setTimeout(() => toneRef.current(48, 0.14, 0.04 + s * 0.1), 160); if (s > 0.4) buzzRef.current(25); id = window.setTimeout(beat, heartbeatGap(s)); };
+    beat();
+    return () => window.clearTimeout(id);
+  }, [searching]);
+  // 1. Jump scare: a sudden glimpse at a screen edge every ~16–28s while searching.
+  useEffect(() => {
+    if (!searching) return;
+    let id = 0;
+    const next = () => { id = window.setTimeout(() => { const side = Math.random() < 0.5 ? 'left' : 'right'; setScare({ side, seq: Date.now() }); toneRef.current(900, 0.35, 0.12, side === 'left' ? -0.8 : 0.8, 'sawtooth', 120); buzzRef.current([80, 40, 140]); mascotCue('scared', 1200); window.setTimeout(() => setScare(null), 650); next(); }, 16000 + Math.random() * 12000); };
+    next();
+    return () => window.clearTimeout(id);
+  }, [searching]);
+  // 4. Whispers come from the side the ghost is hiding on.
+  useEffect(() => {
+    if (!searching || !prefs.whispers) return;
+    const lines = ['idhar hoon…', 'hehehe…', 'peeche dekho…', 'tum late ho…', 'pakad ke dikhao…'];
+    const id = window.setInterval(() => { const pan = whisperPan(aimViewRef.current.dy); toneRef.current(420 + Math.random() * 200, 0.9, 0.05, pan, 'triangle', 180); setWhisperSide({ text: lines[Math.floor(Math.random() * lines.length)]!, side: pan, seq: Date.now() }); }, 7000);
+    return () => window.clearInterval(id);
+  }, [searching, prefs.whispers]);
+  // 3. Torch battery drains while searching.
+  useEffect(() => {
+    if (!searching) return;
+    const id = window.setInterval(() => setBattery(b => Math.max(0, b - BATTERY_DRAIN[difficulty])), 1000);
+    return () => window.clearInterval(id);
+  }, [searching, difficulty]);
+  // 6. Decoy (Very Hard): the false trace drifts to a new spot every 9s.
+  useEffect(() => {
+    if (!searching || difficulty !== 'veryHard') return;
+    const id = window.setInterval(() => { decoyRef.current = hideSpot(aimRef.current.yaw, cfg.pitch); }, 9000);
+    return () => window.clearInterval(id);
+  }, [searching, difficulty]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 5. Time limit: when it runs out the ghost escapes; progress and rewards are untouched.
+  const timeLeft = phase === 'fight' && deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : null;
+  useEffect(() => {
+    if (timeLeft !== 0 || escaped) return;
+    setEscaped(true); tone(300, 1.2, 0.1, 0, 'sawtooth', 60); buzz([200, 80, 200]); mascotCue('scared', 3000); stopCamera(); setStarted(false);
+  }, [timeLeft]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 7. Rage phase visuals below 30% ghost health.
+  const rage = phase === 'fight' && !!e && isRage(e.ghostHp, c.ghost.hp);
+  useEffect(() => { if (rage) { tone(80, 1, 0.12, 0, 'sawtooth', 40); buzz([100, 50, 100, 50, 200]); } }, [rage]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 8. Story fragments: clue notes surface during the hunt.
+  const fragments = c.clues.map(cl => `${cl.name}: ${cl.description}`);
+  const fragment = phase === 'fight' && fragments.length && Math.floor(now / 6000) % 4 === 1 ? fragments[Math.floor(now / 24000) % fragments.length] : null;
   const cooldown = (at: number, duration: number) => Math.max(0, at + duration - now);
   // Presentation-only HUD readings derived from encounter state.
   const closeness = phase === 'fight' && e ? 1 - e.ghostHp / c.ghost.hp : 0;
@@ -231,6 +298,11 @@ function HuntReady({ c }: { c: GameCase }) {
     {phase === 'fight' && camera && prefs.fx && <div className="hunt-radar pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />}
     {camera && <div className="pointer-events-none absolute bottom-36 left-3 z-10 w-28 rounded-md bg-background/40 p-1.5 backdrop-blur"><p className="font-display text-[10px] uppercase tracking-widest text-ghost">EMF · {emf.toFixed(1)}</p><div className="mt-1 flex gap-0.5">{[0,1,2,3,4].map(i => <span key={i} className={`h-3 flex-1 rounded-sm ${emf > i ? (i >= 3 ? 'bg-primary' : 'bg-ghost') : 'bg-muted'} ${emf > i && i >= 3 ? 'animate-pulse' : ''}`} />)}</div><p className="mt-1 text-[10px] text-muted-foreground">{emfText}</p></div>}
     {phase === 'fight' && camera && prefs.whispers && !revealed && <p className="hunt-whisper pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 text-center font-display text-sm uppercase tracking-[0.4em] text-ghost/70">{whisper}</p>}
+    {searching && <div className="hunt-darkness pointer-events-none absolute inset-0 z-[5]" style={{ ['--torch-r' as string]: String(torchRadius(battery)) }} />}
+    {rage && <div className="hunt-rage pointer-events-none absolute inset-0 z-[6]" />}
+    {scare && <img key={scare.seq} src={ghostImg} alt="" aria-hidden="true" className={`hunt-scare pointer-events-none absolute z-30 ${scare.side === 'left' ? 'hunt-scare-left' : 'hunt-scare-right'}`} />}
+    {whisperSide && searching && <p key={whisperSide.seq} className="hunt-whisper pointer-events-none absolute top-[26%] z-20 font-display text-sm uppercase tracking-[0.3em] text-ghost/80" style={{ left: `${50 + whisperSide.side * 32}%`, transform: 'translateX(-50%)' }}>{whisperSide.side < -0.2 ? '← ' : ''}{whisperSide.text}{whisperSide.side > 0.2 ? ' →' : ''}</p>}
+    {fragment && <p className="hunt-fragment pointer-events-none absolute inset-x-6 top-[60%] z-20 mx-auto max-w-sm rounded-md bg-background/60 px-3 py-2 text-center text-[11px] italic text-muted-foreground backdrop-blur-sm">📜 {fragment}</p>}
     <div className="scanlines pointer-events-none absolute inset-0" />
     {(phase === 'fight' || (phase === 'won' && started)) && e && <><ClientOnly fallback={null}><Suspense fallback={null}><Ghost3D caseId={c.id} visibility={phase === 'won' ? 1 : ghostVisibility} style={{ transform: `translate(${ghostShift.x * 50}vw, ${ghostShift.y * 40}svh)`, transition: found ? 'transform .5s ease' : 'transform .12s linear' }} name={c.ghost.name} closeness={1 - e.ghostHp / c.ghost.hp} revealed={revealed} defeated={phase === 'won'} cue={effect ? { kind: effect.kind === 'damage' ? 'attack' : effect.kind === 'strike' ? 'hit' : effect.kind === 'dodge' ? 'disappear' : 'hit', sequence: effect.sequence } : null} /></Suspense></ClientOnly>{phase === 'fight' && <div className="absolute right-2 top-1/3 z-20 flex flex-col gap-2">
       {!usedPower.torch && !found && <ClientOnly fallback={null}><Suspense fallback={null}><PowerUp3D kind="torch" label="Mashaal: signal tez" onPick={() => pickPower('torch')} /></Suspense></ClientOnly>}
@@ -249,9 +321,10 @@ function HuntReady({ c }: { c: GameCase }) {
         <div className="min-w-0 flex-1"><div className="flex justify-between gap-1 text-[10px] leading-tight"><span className="text-ghost">You</span><span className="tabular-nums">{e.hp}</span></div><Bar value={e.hp} max={100} tone="ghost" /></div>
         <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label="Pause encounter" title="Pause encounter" disabled={busy} onClick={() => void pause()}><Pause /></Button>
       </div>}
+      {phase === 'fight' && <div className="mt-1 flex items-center justify-center gap-3 text-[10px] uppercase tracking-widest">{timeLeft !== null && <span className={`tabular-nums ${timeLeft <= 15 ? 'animate-pulse text-primary' : 'text-signal'}`}>⏱ {timeLeft}s</span>}{searching && <span className={battery < 25 ? 'animate-pulse text-primary' : 'text-ghost'}>🔋 {Math.round(battery)}%</span>}{rage && <span className="animate-pulse text-primary">Ghost gusse mein!</span>}</div>}
       <div className="flex-1" />
       {phase === 'paused' && <section className="border-t border-ghost bg-background/95 py-6"><h1 className="font-display text-2xl">Encounter paused</h1><p className="mt-3 text-sm text-muted-foreground">Health and combat timers are frozen. Resume within 15 minutes; up to 5 pauses per attempt.</p><Button disabled={busy} onClick={() => void resume()} className="mt-4 w-full"><Play />Resume in practice mode</Button></section>}
-       {phase === 'intro' && <section className="border-t border-ghost bg-background/90 py-6"><p className="text-xs uppercase text-primary">{c.id} · {camera ? 'Camera preview' : 'Ghost scanner'}</p><h1 className="font-display mt-2 text-2xl">{c.ghost.name}</h1>{isLocationCase && <p className="mt-2 text-sm text-ghost">Is location ka chor abhi bhi yahan bhatakta hai. Camera kholo, use dhoondo, aur khatam karo — kahani jeetne ke baad khulegi.</p>}{camera && <p role="status" className="mt-3 text-sm text-ghost">Live camera connected · Preview only</p>}{isGuest && <p className="mt-3 text-sm text-ghost">Guest Mode — sirf Case 001. Progress save nahi hoga; poora game ke liye sign up karein.</p>}{loading && !isGuest ? <p role="status" className="mt-3">Loading encounter…</p> : !allowed && <p className="mt-3 text-sm text-signal">{!user ? 'Sign in to hunt this ghost.' : !isUnlocked(cases, save, c) ? 'This case is locked or unpublished.' : 'Camera ready to preview. Solve the evidence board to unlock the ghost encounter.'}</p>}{camError && <p role="alert" className="mt-3 text-sm text-primary">{camError}</p>}<div role="radiogroup" aria-label="Difficulty" className="mt-4 grid grid-cols-3 gap-2">{(Object.keys(DIFFICULTY) as Difficulty[]).map(d => <Button key={d} type="button" role="radio" aria-checked={difficulty === d} variant={difficulty === d ? 'default' : 'outline'} onClick={() => chooseDifficulty(d)} className="h-10 text-xs">{DIFFICULTY[d].label}</Button>)}</div><p className="mt-1 text-[11px] text-muted-foreground">{difficulty === 'easy' ? 'Bada signal area, disha ka ishara milega.' : difficulty === 'hard' ? 'Chhota signal area, ghost dheere jagah badalta hai, kabhi bhaag jaata hai, aur uska vaar zyada dukhta hai.' : 'Bahut chhota area, ghost tez bhaagta aur tim-timata hai; uski health aur vaar sabse zyada.'}</p><div className="mt-4 space-y-2">{camera && !allowed ? <div className="space-y-2">{!user && !isGuest && <p role="alert" className="text-sm text-signal">Camera chal raha hai, par shikaar shuru karne ke liye sign in zaroori hai.</p>}<Button variant="outline" onClick={stopCamera} className="h-12 w-full"><CameraOff />Close camera</Button></div> : <Button disabled={busy || requesting || loading} onClick={() => void startAR()} className="h-12 w-full"><Camera />{requesting ? 'Opening camera…' : allowed ? 'Start camera encounter' : 'Open live camera'}</Button>}{!allowed && !isLocationCase && isUnlocked(cases, save, c) && user && <Button asChild variant="outline" className="h-12 w-full"><Link to="/case/$caseId/evidence" params={{ caseId }}><FolderSearch />Solve evidence board</Link></Button>}{!user && !isGuest ? <Button asChild className="h-12 w-full"><Link to="/auth">Sign in to start the hunt</Link></Button> : <Button disabled={!allowed || busy || requesting} variant="outline" onClick={() => void begin()} className="h-12 w-full border-ghost text-ghost">Practice Mode (no camera)</Button>}{isGuest && <Button asChild variant="outline" className="h-12 w-full"><Link to="/auth">Sign up free — sabhi levels unlock karein</Link></Button>}</div><p className="mt-3 text-xs text-muted-foreground">Camera video stays on your device and is never recorded. Stay in a safe indoor space. This is a camera overlay, not spatial AR tracking.</p></section>}
+       {phase === 'intro' && <section className="border-t border-ghost bg-background/90 py-6"><p className="text-xs uppercase text-primary">{c.id} · {camera ? 'Camera preview' : 'Ghost scanner'}</p><h1 className="font-display mt-2 text-2xl">{c.ghost.name}</h1>{isLocationCase && <p className="mt-2 text-sm text-ghost">Is location ka chor abhi bhi yahan bhatakta hai. Camera kholo, use dhoondo, aur khatam karo — kahani jeetne ke baad khulegi.</p>}{camera && <p role="status" className="mt-3 text-sm text-ghost">Live camera connected · Preview only</p>}{isGuest && <p className="mt-3 text-sm text-ghost">Guest Mode — sirf Case 001. Progress save nahi hoga; poora game ke liye sign up karein.</p>}{loading && !isGuest ? <p role="status" className="mt-3">Loading encounter…</p> : !allowed && <p className="mt-3 text-sm text-signal">{!user ? 'Sign in to hunt this ghost.' : !isUnlocked(cases, save, c) ? 'This case is locked or unpublished.' : 'Camera ready to preview. Solve the evidence board to unlock the ghost encounter.'}</p>}{escaped && <p role="alert" className="mt-3 text-sm text-primary">Waqt khatam — ghost bhaag gaya! Dobara shikaar shuru karo.</p>}{camError && <p role="alert" className="mt-3 text-sm text-primary">{camError}</p>}<div role="radiogroup" aria-label="Difficulty" className="mt-4 grid grid-cols-3 gap-2">{(Object.keys(DIFFICULTY) as Difficulty[]).map(d => <Button key={d} type="button" role="radio" aria-checked={difficulty === d} variant={difficulty === d ? 'default' : 'outline'} onClick={() => chooseDifficulty(d)} className="h-10 text-xs">{DIFFICULTY[d].label}</Button>)}</div><p className="mt-1 text-[11px] text-muted-foreground">{difficulty === 'easy' ? 'Bada signal area, disha ka ishara milega.' : difficulty === 'hard' ? 'Chhota signal area, ghost dheere jagah badalta hai, kabhi bhaag jaata hai, aur uska vaar zyada dukhta hai.' : 'Bahut chhota area, ghost tez bhaagta aur tim-timata hai; uski health aur vaar sabse zyada.'}</p><div className="mt-4 space-y-2">{camera && !allowed ? <div className="space-y-2">{!user && !isGuest && <p role="alert" className="text-sm text-signal">Camera chal raha hai, par shikaar shuru karne ke liye sign in zaroori hai.</p>}<Button variant="outline" onClick={stopCamera} className="h-12 w-full"><CameraOff />Close camera</Button></div> : <Button disabled={busy || requesting || loading} onClick={() => void startAR()} className="h-12 w-full"><Camera />{requesting ? 'Opening camera…' : allowed ? 'Start camera encounter' : 'Open live camera'}</Button>}{!allowed && !isLocationCase && isUnlocked(cases, save, c) && user && <Button asChild variant="outline" className="h-12 w-full"><Link to="/case/$caseId/evidence" params={{ caseId }}><FolderSearch />Solve evidence board</Link></Button>}{!user && !isGuest ? <Button asChild className="h-12 w-full"><Link to="/auth">Sign in to start the hunt</Link></Button> : <Button disabled={!allowed || busy || requesting} variant="outline" onClick={() => void begin()} className="h-12 w-full border-ghost text-ghost">Practice Mode (no camera)</Button>}{isGuest && <Button asChild variant="outline" className="h-12 w-full"><Link to="/auth">Sign up free — sabhi levels unlock karein</Link></Button>}</div><p className="mt-3 text-xs text-muted-foreground">Camera video stays on your device and is never recorded. Stay in a safe indoor space. This is a camera overlay, not spatial AR tracking.</p></section>}
       {phase === 'fight' && !found && <div className="pointer-events-none mb-3 text-center"><p className="font-display text-xs uppercase tracking-[0.3em] text-ghost">{holding ? 'Lock ho raha hai…' : 'Ghost chhupa hai'}</p><p className="mt-1 text-[11px] text-muted-foreground">Phone ghumao ya screen par ungli se kheencho — signal badhega to ghost dikhega</p><div className="mx-auto mt-2 h-1.5 w-40 overflow-hidden rounded-full bg-muted"><div className="h-full bg-ghost transition-[width]" style={{ width: `${Math.round(signal * 100)}%` }} /></div>{signal < 0.75 && <p className={`mt-1 font-display text-ghost ${difficulty === 'easy' ? 'text-3xl' : 'text-xl opacity-70'}`}>{Math.abs(aimView.dy) > Math.abs(aimView.dp) ? (aimView.dy > 0 ? '→' : '←') : (aimView.dp > 0 ? '↑' : '↓')}</p>}<p className="mt-1 text-[11px] text-ghost">Signal {Math.round(signal * 100)}% · ghost tab tak vaar nahi karega jab tak mil na jaye</p></div>}
       {phase === 'fight' && e && <p aria-live="polite" className="mx-auto mb-2 max-w-full truncate rounded-full bg-background/50 px-3 py-1 text-center text-[11px] text-muted-foreground backdrop-blur-sm">{e.log}</p>}
       {phase === 'fight' && e && <div className="grid grid-cols-3 gap-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:gap-3"><Button aria-label="Scan" disabled={busy || cooldown(e.scanAt,5000)>0} variant="outline" onClick={() => void command('scan')} className="h-14 flex-col sm:h-16 border-ghost text-ghost"><Radar /><span>{cooldown(e.scanAt,5000)>0 ? `${Math.ceil(cooldown(e.scanAt,5000)/1000)}s` : 'Scan'}</span></Button><Button disabled={!found || busy || cooldown(e.strikeAt,700)>0} onClick={() => void command('strike')} className="h-14 flex-col sm:h-16"><Zap />{found ? actionLabel : 'Dhundo'}</Button><Button aria-label="Dodge" disabled={busy || cooldown(e.dodgeAt,4000)>0} variant="outline" onClick={() => void command('dodge')} className="h-14 flex-col sm:h-16 border-ghost text-ghost"><Shield /><span>{cooldown(e.dodgeAt,4000)>0 ? `${Math.ceil(cooldown(e.dodgeAt,4000)/1000)}s` : 'Dodge'}</span></Button></div>}
