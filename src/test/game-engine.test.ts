@@ -85,3 +85,5 @@ describe('location cases', () => {
     expect(state.xp).toBe(lc.rewardXp + 50);
   });
 });
+
+import { reduce as __r } from '@/lib/game-engine';
