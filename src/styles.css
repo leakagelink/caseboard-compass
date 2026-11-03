@@ -301,7 +301,7 @@
 nav.fixed.bottom-0 { padding-bottom: env(safe-area-inset-bottom); }
 
 /* Hunt suspense layer — presentation only. */
-.hunt-darkness { background: radial-gradient(circle at 50% 50%, transparent 0, transparent calc(var(--torch-r) - 8%), color-mix(in oklch, var(--background) 82%, transparent) var(--torch-r), color-mix(in oklch, var(--background) 96%, transparent) 100%); transition: background .8s; }
+.hunt-darkness { background: radial-gradient(circle at 50% 50%, transparent 0, transparent calc(var(--torch-r) * 1vmin), color-mix(in oklch, var(--background) 88%, transparent) calc(var(--torch-r) * 1vmin + 14vmin), color-mix(in oklch, var(--background) 97%, transparent) 100%); }
 .hunt-rage { background: radial-gradient(circle, transparent 45%, color-mix(in oklch, var(--primary) 35%, transparent)); animation: hunt-rage-pulse 1.1s ease-in-out infinite; mix-blend-mode: screen; }
 @keyframes hunt-rage-pulse { 50% { opacity: .45; } }
 .hunt-scare { top: 22%; height: 55svh; width: auto; opacity: 0; animation: hunt-scare-pop .65s ease-out forwards; filter: drop-shadow(0 0 18px var(--ghost)); }
