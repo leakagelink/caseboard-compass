@@ -33,3 +33,12 @@ export function decoySignal(raw: number) {
 export function whisperPan(dy: number) {
   return Math.max(-1, Math.min(1, dy / 60));
 }
+
+/** Search-time bucket for the ghost-found count. Coarse buckets keep the recorded value low-cardinality. */
+export function searchBucket(ms: number) {
+  const s = Math.max(0, ms) / 1000;
+  if (s < 5) return 'under-5s';
+  if (s < 15) return '5-15s';
+  if (s < 30) return '15-30s';
+  return 'over-30s';
+}
