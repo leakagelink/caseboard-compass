@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Play, Pause, Square } from 'lucide-react';
 import { useGameAudio } from './GameAudio';
 
-export function StoryPlayback({ text }: { text: string }) {
+export function StoryPlayback({ text, caseId }: { text: string; caseId: string }) {
   const { narrating } = useGameAudio();
   const narratingRef = useRef(narrating); narratingRef.current = narrating;
   const [status, setStatus] = useState<'idle' | 'playing' | 'paused'>('idle');
@@ -23,6 +23,7 @@ export function StoryPlayback({ text }: { text: string }) {
     speech.onend = () => setStatus('idle');
     speech.onerror = () => { setStatus('idle'); setError('Voice playback stopped. You can read the full story below.'); };
     utterance.current = speech; window.speechSynthesis.speak(speech); setStatus('playing');
+    window.__lovableEvents?.track?.("project.story_shown", { case_id: caseId });
   }
   return <div className="mt-4">
     <div className="flex items-center gap-2">
