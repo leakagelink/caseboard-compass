@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { GameProvider } from '@/components/GameProvider';
 import { GameAudioProvider } from '@/components/GameAudio';
+import { LoginGate } from '@/components/LoginGate';
 
 function NotFoundComponent() {
   return (
@@ -122,7 +123,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <GameProvider><GameAudioProvider><Outlet /></GameAudioProvider></GameProvider>
+      <GameProvider><GameAudioProvider><LoginGate><Outlet /></LoginGate></GameAudioProvider></GameProvider>
     </QueryClientProvider>
   );
 }
