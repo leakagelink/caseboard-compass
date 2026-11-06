@@ -68,6 +68,30 @@ export type Database = {
         }
         Relationships: []
       }
+      phone_otp_events: {
+        Row: {
+          created_at: string
+          id: string
+          ip: string
+          kind: string
+          phone: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip: string
+          kind: string
+          phone: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip?: string
+          kind?: string
+          phone?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
