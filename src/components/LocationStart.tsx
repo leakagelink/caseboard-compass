@@ -15,7 +15,7 @@ export function LocationStart({ invitation = false, onLocated, onSkip }: { invit
     if (!navigator.geolocation) { setError('Location is unavailable on this device. Existing cases remain available.'); return; }
     setFinding(true); setError(null);
     navigator.geolocation.getCurrentPosition(position => {
-      if (position.coords.accuracy > 1000) { setError('Location is too uncertain. Move to a safe open area and retry.'); setFinding(false); return; }
+      if (position.coords.accuracy > 5000) { setError('Location saaf nahi mili. Phone ki Location / GPS on karein (High accuracy), phir dobara Yes dabayein.'); setFinding(false); return; }
       void selectLocation(locationArea(position.coords.latitude, position.coords.longitude)).then(saved => {
         if (saved) onLocated?.();
         else setError('Your area could not be saved. Please retry.');
