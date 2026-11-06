@@ -4,16 +4,28 @@ import { useGame } from './GameProvider';
 import { Button } from './ui/button';
 import { MusicControl } from './GameAudio';
 import { GhostMascot, mascotCue, mascotRest } from './GhostMascot';
-import { Fingerprint, FolderSearch, UserRound, Shield } from 'lucide-react';
+import { Fingerprint, FolderSearch, UserRound, Shield, LogOut } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 export function Shell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {
   const { user, loading, busy, error, retry, isAdmin } = useGame();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.removeQueries({ queryKey: ['player'] });
+    await supabase.auth.signOut();
+    void navigate({ to: '/auth', replace: true });
+  };
   // The mascot thinks while a save is running — presentation only.
   useEffect(() => { if (busy) mascotCue('think', 20000, true); else mascotRest('think'); }, [busy]);
   return (
     <div className="game-shell min-h-screen">
       <main className={`screen-enter mx-auto w-full max-w-5xl px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-6 ${nav ? "pb-[calc(7rem+env(safe-area-inset-bottom))]" : "pb-10"}`}>
-        <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border pb-3"><Link to="/" className="flex min-w-0 items-center gap-3 text-xs uppercase tracking-widest"><Fingerprint className="h-7 w-7 shrink-0 text-ghost" /><span className="min-w-0 truncate">CASE ZERO<span className="mt-1 block truncate text-[9px] text-muted-foreground">Paranormal investigation unit</span></span></Link><MusicControl /></div>
+        <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border pb-3"><Link to="/" className="flex min-w-0 items-center gap-3 text-xs uppercase tracking-widest"><Fingerprint className="h-7 w-7 shrink-0 text-ghost" /><span className="min-w-0 truncate">CASE ZERO<span className="mt-1 block truncate text-[9px] text-muted-foreground">Paranormal investigation unit</span></span></Link><div className="flex items-center gap-2"><MusicControl />{user && <Button size="sm" variant="outline" onClick={() => void signOut()}><LogOut className="h-4 w-4" />Logout</Button>}</div></div>
+        {user && <p className="-mt-4 mb-4 truncate text-[11px] text-muted-foreground">Logged in: {(user.user_metadata?.['phone'] as string | undefined) ?? user.email}</p>}
         {loading && <p role="status" className="mb-4 text-xs text-ghost">Loading your detective file…</p>}
         {!loading && !user && <div className="mb-5 flex items-center justify-between border-b border-border pb-3"><span className="text-xs text-muted-foreground">Visitor</span><Button asChild size="sm" variant="outline"><Link to="/auth">Sign in to investigate</Link></Button></div>}
         {busy && <p role="status" className="mb-3 text-xs text-ghost">Saving…</p>}
