@@ -22,6 +22,13 @@
       "when": 1793957136900,
       "tag": "0002_phone_otp_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795882526162,
+      "tag": "0003_case_settings_signed_in_read",
+      "breakpoints": true
     }
   ]
 }
