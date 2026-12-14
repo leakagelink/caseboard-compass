@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/button';
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Case Admin Dashboard | CASE ZERO" },
+      { title: "Case Admin Dashboard | Bhoot Chor: Ghost Hunt AR" },
       { name: "description", content: "Manage cases: titles, story summaries, difficulty, rewards and publish status." },
-      { property: "og:title", content: "Case Admin Dashboard | CASE ZERO" },
+      { property: "og:title", content: "Case Admin Dashboard | Bhoot Chor: Ghost Hunt AR" },
       { property: "og:description", content: "Edit and publish ghost cases." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

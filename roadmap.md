@@ -30,3 +30,6 @@ Current limits: three levels per area selected from twelve authored plots; plots
 - [x] Live camera settings panel: toggle effects, whisper captions, screen shake
 - [x] Live camera hunt: one sound control replaces the stacked pair — the single top-right button now mutes hunt sounds and background music together; verified in a browser hunt (one button, no overlap)
 - [x] Count "ghost found": project.ghost_found fires once per hunt with case, mode, guest and a coarse search-time bucket, so a loss can be read as "never found the ghost" or "combat too hard"; verified end to end in a guest hunt (66 checks pass)
+
+# Game branding
+- [x] Unify the game name across the project, screens, opening, page titles and current documentation; signed-in screen titles, opening/map, signed-out gate and mobile header verified.

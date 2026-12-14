@@ -28,7 +28,7 @@ export const Route = createFileRoute("/case/$caseId/hunt")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `Ghost Encounter — ${loaderData?.ghost ?? "Entity"} | CASE ZERO` },
+      { title: `Ghost Encounter — ${loaderData?.ghost ?? "Entity"} | Bhoot Chor: Ghost Hunt AR` },
       { name: "description", content: "Scan, dodge and confront the ghost with the spectral scanner." },
       { property: "og:title", content: `Ghost Encounter — ${loaderData?.title ?? "Case"}` },
       { property: "og:description", content: "Confront the ghost through your camera or in practice mode." },

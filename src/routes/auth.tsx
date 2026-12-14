@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { GAME_TITLE } from '@/data/case001';
 import { lovable } from '@/integrations/lovable';
 import { supabase } from '@/integrations/supabase/client';
 import '@lovable.dev/cloud-auth-js/styles.css';
@@ -11,7 +12,7 @@ import { useGame } from '@/components/GameProvider';
 import { useServerFn } from '@tanstack/react-start';
 import { sendPhoneCode, verifyPhoneCode } from '@/lib/phone-auth.functions';
 
-export const Route = createFileRoute('/auth')({ head: () => ({ meta: [ { title: 'Detective Sign In | Bhoot Chor' }, { name: 'description', content: 'Sign in to keep your ghost cases, detective XP and achievements online.' }, { property: 'og:title', content: 'Detective Sign In | Bhoot Chor' }, { property: 'og:description', content: 'Return to your investigation from any device.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' } ] }), component: Auth });
+export const Route = createFileRoute('/auth')({ head: () => ({ meta: [ { title: 'Detective Sign In | Bhoot Chor: Ghost Hunt AR' }, { name: 'description', content: 'Sign in to keep your ghost cases, detective XP and achievements online.' }, { property: 'og:title', content: 'Detective Sign In | Bhoot Chor: Ghost Hunt AR' }, { property: 'og:description', content: 'Return to your investigation from any device.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' } ] }), component: Auth });
 function Auth() {
   const { user } = useGame();
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ function Auth() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not finish. Please try again.'); }
     finally { setPending(false); }
   };
-  return <Shell><p className="text-xs uppercase text-ghost">Bhoot Chor</p><h1 className="font-display mt-4 text-3xl">Detective Sign In</h1>{user ? <div className="mt-6 space-y-4"><p className="text-sm text-ghost">Signed in. Your investigation is ready.</p><Button asChild className="w-full"><Link to="/">Return to Case Map</Link></Button></div> : <div className="mt-8 space-y-3">
+  return <Shell><p className="text-xs uppercase text-ghost">{GAME_TITLE}</p><h1 className="font-display mt-4 text-3xl">Detective Sign In</h1>{user ? <div className="mt-6 space-y-4"><p className="text-sm text-ghost">Signed in. Your investigation is ready.</p><Button asChild className="w-full"><Link to="/">Return to Case Map</Link></Button></div> : <div className="mt-8 space-y-3">
     <form className="space-y-3" onSubmit={e => { e.preventDefault(); void submitPhone(); }}>
       <Input type="tel" inputMode="tel" required autoComplete="tel" placeholder="Mobile number (+91)" value={mobile} disabled={codeSent} onChange={e => setMobile(e.target.value)} aria-label="Mobile number" />
       {codeSent && <Input inputMode="numeric" required autoComplete="one-time-code" maxLength={8} placeholder="SMS code" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ''))} aria-label="SMS code" />}

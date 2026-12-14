@@ -9,9 +9,9 @@ import ghostImage from '@/assets/ghost.png';
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Detective Profile — Bestiary & Achievements | CASE ZERO" },
+      { title: "Detective Profile — Bestiary & Achievements | Bhoot Chor: Ghost Hunt AR" },
       { name: "description", content: "Your detective level, ghost bestiary, evidence history and achievements." },
-      { property: "og:title", content: "Detective Profile | CASE ZERO" },
+      { property: "og:title", content: "Detective Profile | Bhoot Chor: Ghost Hunt AR" },
       { property: "og:description", content: "Track XP, ghosts encountered and achievements." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
