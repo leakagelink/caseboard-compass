@@ -12,7 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CaseCaseIdIndexRouteImport } from './routes/case.$caseId.index'
 import { Route as CaseCaseIdEvidenceRouteImport } from './routes/case.$caseId.evidence'
 import { Route as CaseCaseIdHuntRouteImport } from './routes/case.$caseId.hunt'
@@ -36,9 +39,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CaseCaseIdIndexRoute = CaseCaseIdIndexRouteImport.update({
@@ -83,7 +101,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/delete-account': typeof DeleteAccountRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/terms': typeof TermsRoute
   '/case/$caseId/evidence': typeof CaseCaseIdEvidenceRoute
   '/case/$caseId/hunt': typeof CaseCaseIdHuntRoute
   '/case/$caseId/': typeof CaseCaseIdIndexRoute
@@ -96,7 +117,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/delete-account': typeof DeleteAccountRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/terms': typeof TermsRoute
   '/case/$caseId/evidence': typeof CaseCaseIdEvidenceRoute
   '/case/$caseId/hunt': typeof CaseCaseIdHuntRoute
   '/case/$caseId': typeof CaseCaseIdIndexRoute
@@ -110,7 +134,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/delete-account': typeof DeleteAccountRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/terms': typeof TermsRoute
   '/case/$caseId/evidence': typeof CaseCaseIdEvidenceRoute
   '/case/$caseId/hunt': typeof CaseCaseIdHuntRoute
   '/case/$caseId/': typeof CaseCaseIdIndexRoute
@@ -125,7 +152,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/delete-account'
+    | '/privacy'
     | '/profile'
+    | '/terms'
     | '/case/$caseId/evidence'
     | '/case/$caseId/hunt'
     | '/case/$caseId/'
@@ -138,7 +168,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/delete-account'
+    | '/privacy'
     | '/profile'
+    | '/terms'
     | '/case/$caseId/evidence'
     | '/case/$caseId/hunt'
     | '/case/$caseId'
@@ -151,7 +184,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/delete-account'
+    | '/privacy'
     | '/profile'
+    | '/terms'
     | '/case/$caseId/evidence'
     | '/case/$caseId/hunt'
     | '/case/$caseId/'
@@ -165,7 +201,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
+  TermsRoute: typeof TermsRoute
   CaseCaseIdEvidenceRoute: typeof CaseCaseIdEvidenceRoute
   CaseCaseIdHuntRoute: typeof CaseCaseIdHuntRoute
   CaseCaseIdIndexRoute: typeof CaseCaseIdIndexRoute
@@ -198,11 +237,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/case/$caseId/': {
@@ -261,7 +321,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
+  TermsRoute: TermsRoute,
   CaseCaseIdEvidenceRoute: CaseCaseIdEvidenceRoute,
   CaseCaseIdHuntRoute: CaseCaseIdHuntRoute,
   CaseCaseIdIndexRoute: CaseCaseIdIndexRoute,

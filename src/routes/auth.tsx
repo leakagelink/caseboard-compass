@@ -51,6 +51,7 @@ function Auth() {
     <p className="text-center text-xs text-muted-foreground">ya</p>
     <Button type="button" variant="outline" disabled={pending} className="w-full" onClick={() => { setGuest(true); void navigate({ to: '/' }); }}>Guest ke roop mein khelein</Button>
     <p className="text-center text-[11px] text-muted-foreground">Guest: sirf Case 001, progress save nahi hoga.</p>
+    <p className="pt-2 text-center text-[11px] text-muted-foreground">Aage badhkar aap hamare <Link to="/terms" className="underline">Terms</Link> aur <Link to="/privacy" className="underline">Privacy Policy</Link> se sehmat hain. Game 13+ ke liye hai.</p>
     {error && <p role="alert" className="text-sm text-primary">{error}</p>}
   </div>}</Shell>;
 }

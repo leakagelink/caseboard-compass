@@ -33,3 +33,4 @@
 
 - Use the existing GAME_TITLE export for shared visible game branding; keep case IDs and persistence keys unchanged so renaming cannot reset progress.
 - Guest mode is a per-tab flag exposed by GameProvider (guest/setGuest); guests run Case 001 through the on-device engine only and never call save or case-settings endpoints.
+- Legal pages (/privacy, /terms, /delete-account) are public routes exempt from LoginGate and read owner details from src/data/legal.ts; account deletion runs only through the authenticated deleteMyAccount server function, which removes the caller's own rows and auth user.

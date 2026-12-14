@@ -92,7 +92,12 @@ function Profile() {
           <li>Location is requested only when you choose area cases. An approximate area is saved online; no movement trail.</li>
           <li>Old device-only prototype saves remain on that device; online rewards start with a new investigation.</li>
         </ul>
-        {user && <Button variant="outline" className="mt-4" onClick={() => void supabase.auth.signOut()}>Sign out</Button>}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm"><Link to="/privacy">Privacy Policy</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link to="/terms">Terms</Link></Button>
+          {user && <Button variant="outline" size="sm" onClick={() => void supabase.auth.signOut()}>Sign out</Button>}
+          {user && <Button asChild variant="outline" size="sm" className="text-primary"><Link to="/delete-account">Delete account</Link></Button>}
+        </div>
       </Section>
     </Shell>
   );
