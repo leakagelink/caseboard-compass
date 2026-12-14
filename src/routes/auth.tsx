@@ -81,9 +81,8 @@ function Auth() {
       <Input type="password" required minLength={6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder="Password (min 6 characters)" value={password} onChange={e => setPassword(e.target.value)} aria-label="Password" />
       <Button type="submit" disabled={pending} className="w-full">{pending ? 'Please wait…' : mode === 'signup' ? 'Create account — no email verification needed' : 'Sign in with email'}</Button>
     </form>
-    <p className="text-center text-xs text-muted-foreground">ya</p>
-    <Button variant="outline" disabled={pending} className="w-full" onClick={() => void signIn('google')}>Continue with Google</Button>
-    <Button disabled={pending} variant="outline" className="lovable-auth-button w-full" onClick={() => void signIn('lovable')}>Continue with Lovable</Button>
+    <Button hidden variant="outline" disabled={pending} className="w-full" onClick={() => void signIn('google')}>Continue with Google</Button>
+    <Button hidden disabled={pending} variant="outline" className="lovable-auth-button w-full" onClick={() => void signIn('lovable')}>Continue with Lovable</Button>
     {error && <p role="alert" className="text-sm text-primary">{error}</p>}
   </div>}</Shell>;
 }
