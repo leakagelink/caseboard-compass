@@ -37,7 +37,7 @@ function Board() {
 function BoardReady({ c }: { c: GameCase }) {
   const { caseId } = Route.useParams();
   const { cases } = useCases();
-  const { save, act, busy, user, loading } = useSave();
+  const { save, act, busy, user, guest, loading } = useSave();
   const p = save.cases[c.id] ?? emptyCase;
   const [open, setOpen] = useState<Clue | null>(null);
   const [wrong, setWrong] = useState(false);
@@ -61,6 +61,7 @@ function BoardReady({ c }: { c: GameCase }) {
   };
 
   if (loading) return <Shell><p className="text-sm">Opening evidence…</p></Shell>;
+  if (!user && guest) return <Shell><h1 className="font-display text-2xl">Evidence Board</h1><p className="mt-4 text-sm">Guest mode mein evidence board save nahi hota. Case 001 ka ghost seedha camera se dhoondhein, ya poore game ke liye mobile se login karein.</p><div className="mt-4 flex flex-wrap gap-2"><Button asChild><Link to="/case/$caseId/hunt" params={{ caseId: '001' }}>Case 001 ka shikaar</Link></Button><Button asChild variant="outline"><Link to="/auth">Mobile se login</Link></Button></div></Shell>;
   if (!user || !isUnlocked(cases, save, c)) return <Shell><h1 className="font-display text-2xl">Evidence Board</h1><p className="mt-4 text-sm">{!user ? 'Sign in to begin your investigation.' : 'This case is locked or unpublished. Solve the previous case first.'}</p><Button asChild className="mt-4"><Link to={!user ? '/auth' : '/'}>{!user ? 'Sign in' : 'Case Map'}</Link></Button></Shell>;
 
   return (

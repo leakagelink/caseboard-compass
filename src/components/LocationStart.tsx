@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { locationArea } from '@/lib/location-cases';
 
 export function LocationStart({ invitation = false, onLocated, onSkip }: { invitation?: boolean; onLocated?: () => void; onSkip?: () => void }) {
-  const { user, busy, authLoading, selectLocation } = useGame();
+  const { user, guest, busy, authLoading, selectLocation } = useGame();
   const [finding, setFinding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signInNeeded, setSignInNeeded] = useState(false);
@@ -22,6 +22,11 @@ export function LocationStart({ invitation = false, onLocated, onSkip }: { invit
       }).catch(() => setError('Your area could not be saved. Please retry.')).finally(() => setFinding(false));
     }, e => { setFinding(false); setError(e.code === 1 ? 'Location permission denied. Allow location and retry, or play an existing case.' : 'Could not locate you. Retry from a safe place.'); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }
+  // Guests never see the location invitation: it needs an account, so they go straight into the game.
+  if (invitation && guest) return <div className="intro-choices">
+    <Button className="intro-yes h-14 w-full" onClick={onSkip}>Guest — Case 001 khelein<ArrowUpRight /></Button>
+    <p className="mt-3 text-center text-[11px] text-muted-foreground">Guest mode: sirf Case 001, progress save nahi hoga. Apne area ke cases ke liye baad mein mobile se login karein.</p>
+  </div>;
   if (invitation) return <div className="intro-choices">
     {signInNeeded && !user ? <>
       <p role="status" className="mb-3 text-sm text-ghost">Detective, sign in to save your location cases.</p>
@@ -34,7 +39,7 @@ export function LocationStart({ invitation = false, onLocated, onSkip }: { invit
   return <section className="mt-6 border-y border-border py-5">
     <h2 className="font-display text-xl">Your area’s cold cases</h2>
     <p className="mt-2 text-xs text-muted-foreground">Fictional stories, not reports of real local crimes. Only an approximate area is saved; no movement trail.</p>
-    {user ? <Button className="mt-4 w-full" disabled={busy || finding} onClick={locate}><MapPin />{finding ? 'Finding your area…' : 'Find cases at my location'}</Button> : <Button asChild className="mt-4 w-full"><Link to="/auth">Sign in for location cases</Link></Button>}
+    {user ? <Button className="mt-4 w-full" disabled={busy || finding} onClick={locate}><MapPin />{finding ? 'Finding your area…' : 'Find cases at my location'}</Button> : <Button asChild className="mt-4 w-full"><Link to="/auth">Mobile se login karke apne area ke cases kholein</Link></Button>}
     {error && <p role="alert" className="mt-3 text-sm text-primary">{error}</p>}
   </section>;
 }
