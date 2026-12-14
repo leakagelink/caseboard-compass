@@ -33,3 +33,9 @@ Current limits: three levels per area selected from twelve authored plots; plots
 
 # Game branding
 - [x] Unify the game name across the project, screens, opening, page titles and current documentation; signed-in screen titles, opening/map, signed-out gate and mobile header verified.
+
+# Play Store readiness
+- [x] Public Privacy Policy, Terms and Delete account pages, linked from login and Profile; in-app account deletion verified with a throwaway account (login refused afterwards). Contact email hello@socilet.in, owner Dheeraj Tagde.
+- [x] Play Store checklist saved to Files (data safety, rating, listing text).
+- [ ] Android app package, developer account, store graphics. Blocker: done outside Lovable by the owner.
+- [ ] Decide whether to keep "AR" in the name for the store listing. Blocker: owner's choice.
