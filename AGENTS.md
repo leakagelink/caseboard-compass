@@ -32,3 +32,4 @@
 - Phone sign-in: server verifies Comnexa OTP, maps the number to a synthetic auth email and returns a magic-link token hash; the Comnexa key and rate limits (phone_otp_events) stay server-only.
 
 - Use the existing GAME_TITLE export for shared visible game branding; keep case IDs and persistence keys unchanged so renaming cannot reset progress.
+- Guest mode is a per-tab flag exposed by GameProvider (guest/setGuest); guests run Case 001 through the on-device engine only and never call save or case-settings endpoints.

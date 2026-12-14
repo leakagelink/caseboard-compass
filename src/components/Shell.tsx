@@ -11,12 +11,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { GAME_TITLE } from '@/data/case001';
 
 export function Shell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {
-  const { user, loading, busy, error, retry, isAdmin } = useGame();
+  const { user, guest, setGuest, loading, busy, error, retry, isAdmin } = useGame();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.removeQueries({ queryKey: ['player'] });
+    setGuest(false);
     await supabase.auth.signOut();
     void navigate({ to: '/auth', replace: true });
   };
@@ -28,7 +29,7 @@ export function Shell({ children, nav = true }: { children: ReactNode; nav?: boo
         <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border pb-3"><Link to="/" aria-label={GAME_TITLE} className="flex min-w-0 items-center gap-3 text-xs uppercase tracking-widest"><Fingerprint className="h-7 w-7 shrink-0 text-ghost" /><span className="min-w-0 break-words">Bhoot Chor<span className="mt-1 block text-[9px] text-muted-foreground">Ghost Hunt AR</span></span></Link><div className="flex items-center gap-2"><MusicControl />{user && <Button size="sm" variant="outline" onClick={() => void signOut()}><LogOut className="h-4 w-4" />Logout</Button>}</div></div>
         {user && <p className="-mt-4 mb-4 truncate text-[11px] text-muted-foreground">Logged in: {(user.user_metadata?.['phone'] as string | undefined) ?? user.email}</p>}
         {loading && <p role="status" className="mb-4 text-xs text-ghost">Loading your detective file…</p>}
-        {!loading && !user && <div className="mb-5 flex items-center justify-between border-b border-border pb-3"><span className="text-xs text-muted-foreground">Visitor</span><Button asChild size="sm" variant="outline"><Link to="/auth">Sign in to investigate</Link></Button></div>}
+        {!loading && !user && <div className="mb-5 flex items-center justify-between border-b border-border pb-3"><span className="text-xs text-muted-foreground">{guest ? 'Guest · sirf Case 001, progress save nahi hoga' : 'Visitor'}</span><Button asChild size="sm" variant="outline"><Link to="/auth">Mobile se login</Link></Button></div>}
         {busy && <p role="status" className="mb-3 text-xs text-ghost">Saving…</p>}
         {error && <div role="alert" className="mb-4 border border-primary p-3 text-sm"><p>{error}</p><Button variant="link" onClick={retry}>Retry</Button></div>}
         {children}
