@@ -34,11 +34,11 @@ export function LocationStart({ invitation = false, onLocated, onSkip }: { invit
     </> : <Button className="intro-yes h-14 w-full" disabled={busy || finding || authLoading} onClick={locate}>{finding ? <LoaderCircle className="animate-spin" /> : <MapPin />}{finding ? 'Finding your case…' : 'YES — Hunt near me'}<ArrowUpRight /></Button>}
     <Button variant="ghost" className="mt-2 h-11 w-full text-muted-foreground" disabled={finding || busy} onClick={onSkip}>NO — Explore case files</Button>
     {error && <p role="alert" className="mt-2 text-sm text-signal">{error}</p>}
-    <p className="mt-3 flex justify-center gap-2 text-[11px] text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 shrink-0" />Approximate area only. No movement tracking.</p>
+    <p className="mt-3 flex justify-center gap-2 text-[11px] text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 shrink-0" /><span>YES dabane par phone aapki location maangega. Hum sirf lagbhag 1 km ka area save karte hain, taaki aapke aas-paas ke kaalpanik cases mil saken. Approximate area only. No movement tracking. <Link to="/privacy" className="underline">Privacy Policy</Link></span></p>
   </div>;
   return <section className="mt-6 border-y border-border py-5">
     <h2 className="font-display text-xl">Your area’s cold cases</h2>
-    <p className="mt-2 text-xs text-muted-foreground">Fictional stories, not reports of real local crimes. Only an approximate area is saved; no movement trail.</p>
+    <p className="mt-2 text-xs text-muted-foreground">Fictional stories, not reports of real local crimes. The button asks for your location; only an approximate area (about 1 km) is saved to your account, with no movement trail.</p>
     {user ? <Button className="mt-4 w-full" disabled={busy || finding} onClick={locate}><MapPin />{finding ? 'Finding your area…' : 'Find cases at my location'}</Button> : <Button asChild className="mt-4 w-full"><Link to="/auth">Mobile se login karke apne area ke cases kholein</Link></Button>}
     {error && <p role="alert" className="mt-3 text-sm text-primary">{error}</p>}
   </section>;

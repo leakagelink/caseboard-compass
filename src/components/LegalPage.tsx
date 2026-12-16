@@ -24,5 +24,6 @@ export function LegalLinks({ className = '' }: { className?: string }) {
     <Link to="/privacy" className="underline">Privacy Policy</Link>
     <Link to="/terms" className="underline">Terms</Link>
     <Link to="/delete-account" className="underline">Delete account</Link>
+    <a href={`mailto:${LEGAL.email}`} className="underline">Contact support</a>
   </nav>;
 }
