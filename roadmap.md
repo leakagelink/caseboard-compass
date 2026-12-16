@@ -39,4 +39,4 @@ Current limits: three levels per area selected from twelve authored plots; plots
 - [x] Play Store checklist saved to Files (data safety, rating, listing text).
 - [x] Game icon as browser/home-screen icon, install details file, location disclosure before the permission prompt, stronger hunt safety note, Contact support link; icon/manifest/safety note/contact link verified in browser.
 - [ ] Android app package, developer account, store graphics. Blocker: done outside Lovable by the owner.
-- [x] Owner decided to keep "AR" in the name (16 Dec 2026), knowing the review risk.
+- [x] "AR" removed from the game name everywhere (owner reversed the earlier decision, 16 Dec 2026).

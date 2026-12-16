@@ -10,7 +10,7 @@ import { useGame } from '@/components/GameProvider';
 import { useServerFn } from '@tanstack/react-start';
 import { sendPhoneCode, verifyPhoneCode } from '@/lib/phone-auth.functions';
 
-export const Route = createFileRoute('/auth')({ head: () => ({ meta: [ { title: 'Detective Sign In | Bhoot Chor: Ghost Hunt AR' }, { name: 'description', content: 'Sign in to keep your ghost cases, detective XP and achievements online.' }, { property: 'og:title', content: 'Detective Sign In | Bhoot Chor: Ghost Hunt AR' }, { property: 'og:description', content: 'Return to your investigation from any device.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' } ] }), component: Auth });
+export const Route = createFileRoute('/auth')({ head: () => ({ meta: [ { title: 'Detective Sign In | Bhoot Chor: Ghost Hunt' }, { name: 'description', content: 'Sign in to keep your ghost cases, detective XP and achievements online.' }, { property: 'og:title', content: 'Detective Sign In | Bhoot Chor: Ghost Hunt' }, { property: 'og:description', content: 'Return to your investigation from any device.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' } ] }), component: Auth });
 function Auth() {
   const { user, setGuest } = useGame();
   const navigate = useNavigate();

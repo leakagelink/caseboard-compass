@@ -45,7 +45,7 @@ export function GameIntro({ onEnter }: { onEnter: () => void }) {
     <div className="intro-scan" aria-hidden="true" />
     <div className="intro-edge intro-edge-left" aria-hidden="true" /><div className="intro-edge intro-edge-right" aria-hidden="true" />
     <header className="intro-header">
-      <div className="flex items-center gap-2 text-xs text-ghost"><Fingerprint className="h-6 w-6" /><span className="font-display">BHOOT CHOR / GHOST HUNT AR</span></div>
+      <div className="flex items-center gap-2 text-xs text-ghost"><Fingerprint className="h-6 w-6" /><span className="font-display">BHOOT CHOR / GHOST HUNT</span></div>
       <MusicControl />
     </header>
     <div className="intro-target" aria-hidden="true"><span /><Crosshair className="h-5 w-5" /><span /></div>
@@ -54,7 +54,7 @@ export function GameIntro({ onEnter }: { onEnter: () => void }) {
     {stage === 'splash' ? <section key="splash" className="intro-content intro-splash-content">
       <p className="intro-eyebrow"><span />THE DEAD STILL HAVE SECRETS<span /></p>
       <h1 className="intro-title font-display" aria-label={GAME_TITLE} data-text="BHOOT CHOR">BHOOT <span>CHOR</span></h1>
-      <p className="mt-3 text-sm uppercase tracking-widest text-ghost">Ghost Hunt AR</p>
+      <p className="mt-3 text-sm uppercase tracking-widest text-ghost">Ghost Hunt</p>
       <p className="intro-tagline">The thief is dead. The case isn’t.</p>
       <div className="intro-boot" role="status"><Radar className="h-4 w-4" /><span>Establishing contact…</span><span className="intro-loading-dots">•••</span></div>
       <div className="intro-progress" aria-hidden="true"><span /></div>
@@ -65,7 +65,7 @@ export function GameIntro({ onEnter }: { onEnter: () => void }) {
       <p className="intro-invitation">Live location game try karna chahte ho?</p>
       <div className="intro-mission-trail" aria-hidden="true"><span>FIND THE CLUES</span><ArrowRight /><span>FACE THE GHOST</span><ArrowRight /><span>REVEAL THE TRUTH</span></div>
       <LocationStart invitation onLocated={enter} onSkip={enter} />
-      <p className="intro-disclaimer">Fictional cases · Browser practice<br />True spatial AR requires the native phone app.</p>
+      <p className="intro-disclaimer">Fictional cases · Browser practice<br />Ghosts are a camera overlay, not real-world tracking.</p>
     </section>}
     <footer className="intro-footer"><span><ShieldCheck className="h-3 w-3" />PLAY SAFE. STAY AWARE.</span><span>BHOOT CHOR</span></footer>
   </main>;

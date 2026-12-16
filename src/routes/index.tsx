@@ -16,9 +16,9 @@ import { GameIntro } from '@/components/GameIntro';
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Bhoot Chor: Ghost Hunt AR — Enter the Ghost Investigation" },
-      { name: "description", content: "Enter Bhoot Chor: Ghost Hunt AR, discover fictional ghost cases in your area, and investigate the secrets of dead thieves." },
-      { property: "og:title", content: "Bhoot Chor: Ghost Hunt AR" },
+      { title: "Bhoot Chor: Ghost Hunt — Enter the Ghost Investigation" },
+      { name: "description", content: "Enter Bhoot Chor: Ghost Hunt, discover fictional ghost cases in your area, and investigate the secrets of dead thieves." },
+      { property: "og:title", content: "Bhoot Chor: Ghost Hunt" },
       { property: "og:description", content: "Investigate fictional crimes haunted by the ghosts of dead thieves." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

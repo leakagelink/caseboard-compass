@@ -1,4 +1,4 @@
-# Bhoot Chor: Ghost Hunt AR: native location ghost hunt
+# Bhoot Chor: Ghost Hunt: native location ghost hunt
 
 ## Delivery boundary
 This is a specification for a separately developed native phone application, not an APK, Unity project or working native AR implementation. The current web companion supports area assignment and camera overlays, not spatial AR.

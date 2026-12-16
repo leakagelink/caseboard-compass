@@ -14,7 +14,7 @@ export const Route = createFileRoute("/case/$caseId/evidence")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `Evidence Board — ${loaderData?.title ?? "Case"} | Bhoot Chor: Ghost Hunt AR` },
+      { title: `Evidence Board — ${loaderData?.title ?? "Case"} | Bhoot Chor: Ghost Hunt` },
       { name: "description", content: "Inspect clues, reject the red herrings and name the culprit." },
       { property: "og:title", content: `Evidence Board — ${loaderData?.title ?? "Case"}` },
       { property: "og:description", content: "Sort real evidence from misleading clues and make your deduction." },

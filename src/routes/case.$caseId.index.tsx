@@ -16,7 +16,7 @@ export const Route = createFileRoute("/case/$caseId/")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData ? `${loaderData.id} Dossier — ${loaderData.title} | Bhoot Chor: Ghost Hunt AR` : "Case file | Bhoot Chor: Ghost Hunt AR" },
+      { title: loaderData ? `${loaderData.id} Dossier — ${loaderData.title} | Bhoot Chor: Ghost Hunt` : "Case file | Bhoot Chor: Ghost Hunt" },
       { name: "description", content: "Case briefing: timeline, entity profile and objectives." },
       { property: "og:title", content: loaderData ? `${loaderData.title} — Case Dossier` : "Case Dossier" },
       { property: "og:description", content: "Open the case file and begin the investigation." },

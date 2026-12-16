@@ -1,4 +1,4 @@
-# Bhoot Chor: Ghost Hunt AR
+# Bhoot Chor: Ghost Hunt
 
 Yes, build the Phase 1 foundation, starting with the mobile-first case dossier and evidence board for Case 001.
 

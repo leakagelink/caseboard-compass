@@ -9,9 +9,9 @@ import ghostImage from '@/assets/ghost.png';
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Detective Profile — Bestiary & Achievements | Bhoot Chor: Ghost Hunt AR" },
+      { title: "Detective Profile — Bestiary & Achievements | Bhoot Chor: Ghost Hunt" },
       { name: "description", content: "Your detective level, ghost bestiary, evidence history and achievements." },
-      { property: "og:title", content: "Detective Profile | Bhoot Chor: Ghost Hunt AR" },
+      { property: "og:title", content: "Detective Profile | Bhoot Chor: Ghost Hunt" },
       { property: "og:description", content: "Track XP, ghosts encountered and achievements." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -88,7 +88,7 @@ function Profile() {
 
       <Section title="Settings & Privacy">
         <ul className="space-y-2 text-xs text-muted-foreground">
-          <li>Camera is only requested when you start an AR hunt and is never recorded.</li>
+          <li>Camera is only requested when you start a camera hunt and is never recorded.</li>
           <li>Location is requested only when you choose area cases. An approximate area is saved online; no movement trail.</li>
           <li>Old device-only prototype saves remain on that device; online rewards start with a new investigation.</li>
         </ul>

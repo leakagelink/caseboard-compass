@@ -7,7 +7,7 @@ export type Clue = {
   relevant: boolean;
 };
 
-export const GAME_TITLE = "Bhoot Chor: Ghost Hunt AR";
+export const GAME_TITLE = "Bhoot Chor: Ghost Hunt";
 
 export const case001 = {
   id: "CASE-001",

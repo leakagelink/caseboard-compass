@@ -23,5 +23,5 @@ export const ACHIEVEMENTS = [
   { id: 'first-deduction', name: 'Sharp Mind', desc: 'Make a correct deduction', test: (s: Save) => Object.values(s.cases).some(c => c.deduced) },
   { id: 'first-solve', name: 'Rest in Peace', desc: 'Solve your first case', test: (s: Save) => Object.values(s.cases).some(c => c.solved) },
   { id: 'flawless', name: 'Untouchable', desc: 'Win an encounter above 70% health', test: (s: Save) => s.flawless.length > 0 },
-  { id: 'all-cases', name: 'Bhoot Chor: Ghost Hunt AR', desc: 'Solve all three cases', test: (s: Save) => CASES.every(c => s.cases[c.id]?.solved) },
+  { id: 'all-cases', name: 'Bhoot Chor: Ghost Hunt', desc: 'Solve all three cases', test: (s: Save) => CASES.every(c => s.cases[c.id]?.solved) },
 ];

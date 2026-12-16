@@ -81,9 +81,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Bhoot Chor: Ghost Hunt AR" },
+      { title: "Bhoot Chor: Ghost Hunt" },
       { name: "description", content: "Investigate fictional crimes haunted by the ghosts of dead thieves." },
-      { property: "og:title", content: "Bhoot Chor: Ghost Hunt AR" },
+      { property: "og:title", content: "Bhoot Chor: Ghost Hunt" },
       { property: "og:description", content: "Investigate fictional crimes haunted by the ghosts of dead thieves." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
